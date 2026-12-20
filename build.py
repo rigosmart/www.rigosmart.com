@@ -10,12 +10,12 @@ MAIL = {"support": "support@rigosmart.com", "info": "info@rigosmart.com", "busin
         "marketing": "marketing@rigosmart.com"}
 ml = lambda k: f'<a href="mailto:{MAIL[k]}">{MAIL[k]}</a>'
 YEAR = "2026"
-VERSION = "0.6.8"
+VERSION = "0.6.11"
 REPO = "https://github.com/rigosmart/www.rigosmart.com"
 REL = REPO + "/releases/latest"
 DL = REL + "/download/"
 PDFS = [("English", "Rigo.Smart.Sound.Engineer.-.Manual.-.English.pdf"), ("Türkçe", "Rigo.Smart.Sound.Engineer.-.Manual.-.Turkce.pdf"),
-        ("Español", "Rigo.Smart.Sound.Engineer.-.Manual.-.Espanol.pdf"), ("中文", "Rigo.Smart.Sound.Engineer.-.Manual.-.pdf")]
+        ("Español", "Rigo.Smart.Sound.Engineer.-.Manual.-.Espanol.pdf"), ("中文", "Rigo.Smart.Sound.Engineer.-.Manual.-.Chinese.pdf")]
 pdf_links = lambda: " · ".join(f'<a href="{DL}{f}">{n}</a>' for n, f in PDFS)
 PLAY_TEST = "https://play.google.com/apps/internaltest/4700717307950098555"
 CHANNEL = "https://www.youtube.com/@RIGOSMART"
@@ -250,11 +250,11 @@ STATS = {"en": [("3+", "consoles at once"), ("8", "smart tools"), ("4", "platfor
 
 DOWNLOADS = [
   # key, file, size, EN name, EN note, TR name, TR note
-  ("mac", "Rigo.zip", "1.9 MB", "macOS", "Unzip, drag Rigo to Applications and open it. If macOS blocks the first start, follow the macOS note below.",
+  ("mac", "Rigo.zip", "2.0 MB", "macOS", "Unzip, drag Rigo to Applications and open it. If macOS blocks the first start, follow the macOS note below.",
    "macOS", "Zip'i açın, Rigo'yu Uygulamalar'a sürükleyip açın. macOS ilk açılışı engellerse aşağıdaki macOS notunu izleyin."),
-  ("win", "Rigo-Setup.exe", "39.9 MB", "Windows installer", "Double-click and Rigo opens when setup is done. Everything it needs is included.",
+  ("win", "Rigo-Setup.exe", "38.2 MB", "Windows installer", "Double-click and Rigo opens when setup is done. Everything it needs is included.",
    "Windows kurulum", "Çift tıklayın; kurulum bitince Rigo açılır. Gereken her şey içindedir."),
-  ("winp", "Rigo-Portable.zip", "39.8 MB", "Windows portable", "No installation and no admin rights. Unzip and start Rigo.exe.",
+  ("winp", "Rigo-Portable.zip", "38.1 MB", "Windows portable", "No installation and no admin rights. Unzip and start Rigo.exe.",
    "Windows taşınabilir", "Kurulum ve yönetici hakkı gerekmez. Zip'i açıp Rigo.exe'yi çalıştırın."),
   ("apk", "Google Play", "", "Android app", "Remote screen for your phone or tablet. Join the Google Play test, install Rigo and enter the address Rigo shows.",
    "Android uygulaması", "Telefon veya tablet için uzaktan ekran. Google Play testine katılın, Rigo'yu kurun ve Rigo'nun gösterdiği adresi girin."),
