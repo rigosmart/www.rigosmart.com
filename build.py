@@ -221,9 +221,9 @@ FEATURES = [
    "Her mikrofona sırayla sinyal verin. Rigo canlı kanalı işaretler, tepe değeri tutar, clip veya zayıf sinyali bildirir ve −12 dBFS tepe için trim önerir. Tüm önerileri tek tuşla uygulayın."),
   ("shot-diagnose.jpg", "Rigo system health panel",
    "System health at a glance",
-   "Diagnose reads the whole console and reports what needs a look: a tower output that is named but muted, several outputs sharing one delay, and other set-up mistakes, summed up in one health score. A heart beats in the middle of it: as the score drops, it beats faster and turns red.",
+   "Diagnose reads the whole console and reports what needs a look: a tower output that is named but muted, several outputs sharing one delay, and other set-up mistakes, summed up in one health score out of 100 with critical, warning and info counts. A drawing of your console marks the layer it is checking, and a finding can come with a one-tap fix, such as Unmute Matrix 2.",
    "Sistem sağlığı tek bakışta",
-   "Diagnose tüm konsolu okur ve bakılması gerekenleri bildirir: isimli ama mute bir kule çıkışı, aynı gecikmeyi paylaşan çıkışlar ve diğer kurulum hataları; hepsi tek bir sağlık puanında. Ortasında bir kalp atar: puan düştükçe atışı hızlanır ve kırmızıya döner."),
+   "Diagnose tüm konsolu okur ve bakılması gerekenleri bildirir: isimli ama mute bir kule çıkışı, aynı gecikmeyi paylaşan çıkışlar ve diğer kurulum hataları; hepsi 100 üzerinden tek bir sağlık puanında, kritik, uyarı ve bilgi sayılarıyla. Konsolunuzun çizimi kontrol edilen katmanı gösterir; bir bulgu, Matrix 2'nin sesini açmak gibi tek dokunuşla düzeltilebilir."),
 ]
 
 MORE = {
