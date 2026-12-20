@@ -179,7 +179,7 @@ T = {
 
 FEATURES = [
   # (image, alt, EN title, EN text, TR title, TR text)
-  ("shot-console.jpg", "Rigo console view with four consoles connected",
+  ("shot-console.jpg", "Rigo console view with three consoles connected",
    "One surface for every console",
    "Faders, mute, gate, compressor, EQ and insert status for every channel, with Input, Aux, Bus, Matrix and DCA layers. Connect several consoles at once and switch between them with one tap. Write mode decides when changes go to the desk: the red REC button in the header turns it on and off, so you can prepare a show without touching the live mix.",
    "Her konsol için tek yüzey",
@@ -219,7 +219,7 @@ FEATURES = [
    "Give signal to each microphone in turn. Rigo marks the live channel, holds the peak, flags clipping or weak signals and suggests trim for a −12 dBFS peak. Apply all suggested trims with one button.",
    "Dakikalar içinde line check",
    "Her mikrofona sırayla sinyal verin. Rigo canlı kanalı işaretler, tepe değeri tutar, clip veya zayıf sinyali bildirir ve −12 dBFS tepe için trim önerir. Tüm önerileri tek tuşla uygulayın."),
-  ("shot-diagnose.jpg", "Rigo system health panel with a beating heart",
+  ("shot-diagnose.jpg", "Rigo system health panel",
    "System health at a glance",
    "Diagnose reads the whole console and reports what needs a look: a tower output that is named but muted, several outputs sharing one delay, and other set-up mistakes, summed up in one health score. A heart beats in the middle of it: as the score drops, it beats faster and turns red.",
    "Sistem sağlığı tek bakışta",
