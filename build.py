@@ -106,8 +106,6 @@ def brand(L):
 # (YouTube id, language, title as published on the channel)
 VIDEOS = [
     ("gk_Mf24TeJQ", "en", "Rigo Smart Sound Engineer | Smart Mixer Control, Delay Alignment & Automix for Live Sound"),
-    ("KK1H4nst5oU", "tr", "Rigo Smart Sound Engineer | Canlı Ses için Akıllı Mikser Kontrolü, Delay Hizalama ve Otomiks"),
-    ("DFwAtzdknIc", "zh", "Rigo 智能调音师 | 现场扩声智能调音台控制、延时对齐与自动混音"),
 ]
 LANGNAME = {"en": {"en": "English", "tr": "Turkish", "zh": "Chinese"},
             "tr": {"en": "İngilizce", "tr": "Türkçe", "zh": "Çince"}}
@@ -319,7 +317,7 @@ def home(L):
             rows.append(mobile(L))
     more = "".join(f'<div class="mi"><h3>{h}</h3><p>{t}</p></div>' for h, t in MORE[L])
     stats = "".join(f'<div><b>{a}</b><span>{b}</span></div>' for a, b in STATS[L])
-    v = [(vid, t) for vid, lg, t in VIDEOS if lg == L][0]
+    v = ([(vid, t) for vid, lg, t in VIDEOS if lg == L] or [(vid, t) for vid, lg, t in VIDEOS if lg == "en"])[0]
     return f"""
 <section class="hero"><div class="wrap">
   <div class="herohead">{mark("logo big")}<div>
