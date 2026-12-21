@@ -105,7 +105,7 @@ def brand(L):
 
 # (YouTube id, language, title as published on the channel)
 VIDEOS = [
-    ("gk_Mf24TeJQ", "en", "Rigo Smart Sound Engineer | Smart Mixer Control, Delay Alignment & Automix for Live Sound"),
+    ("7unQU3vfgyI", "en", "Rigo Smart Sound Engineer – Live Sound Software: Mixer Control, Delay Alignment & Feedback Killer"),
 ]
 LANGNAME = {"en": {"en": "English", "tr": "Turkish", "zh": "Chinese"},
             "tr": {"en": "İngilizce", "tr": "Türkçe", "zh": "Çince"}}
