@@ -1,4 +1,4 @@
-# Rigo Smart Sound Engineer
+# Rigo Smart Console
 
 Website for Rigo, live-sound console control software by Halil Altıkanat.
 

@@ -25,24 +25,24 @@ UPDATED = "2026-12-18"               # lastmod date written into sitemap.xml
 
 # One description per page (Google shows it under the title in search results).
 DESC = {
- "index":    {"en": "Rigo Smart Sound Engineer controls digital mixing consoles from Mac, Windows, iPad and Android: delay tower alignment, feedback suppression, automix, line check and Smart StageMix.",
-              "tr": "Rigo Smart Sound Engineer, dijital mikser konsollarını Mac, Windows, iPad ve Android'den yönetir: delay kulesi hizalama, feedback kesme, otomiks, line check ve Smart StageMix."},
+ "index":    {"en": "Rigo Smart Console controls digital mixing consoles from Mac, Windows, iPad and Android: delay tower alignment, feedback suppression, automix, line check and Smart StageMix.",
+              "tr": "Rigo Smart Console, dijital mikser konsollarını Mac, Windows, iPad ve Android'den yönetir: delay kulesi hizalama, feedback kesme, otomiks, line check ve Smart StageMix."},
  "features": {"en": "Rigo features for live sound: delay tower alignment, automatic feedback notches, gate, compressor and EQ per channel, automix, line check, system health and remote control from a phone.",
               "tr": "Canlı ses için Rigo özellikleri: delay kulesi hizalama, otomatik feedback notch, kanal başına gate, kompresör ve EQ, otomiks, line check, sistem sağlığı ve telefondan uzaktan kontrol."},
  "consoles": {"en": "Mixing consoles supported by Rigo: Behringer X32 and WING, Midas M32, X Air, Yamaha DM7 and CL series, HM Audio DM. See what each console can do in Rigo.",
               "tr": "Rigo'nun desteklediği mikser konsolları: Behringer X32 ve WING, Midas M32, X Air, Yamaha DM7 ve CL serisi, HM Audio DM. Her konsolda Rigo ile neler yapılabildiğini görün."},
- "download": {"en": "Download Rigo Smart Sound Engineer for macOS and Windows (installer or portable), get the Android app on Google Play, and use iPad or iPhone as a remote screen. PDF manuals included.",
-              "tr": "Rigo Smart Sound Engineer'ı macOS ve Windows (kurulum ya da taşınabilir) için indirin, Android uygulamasını Google Play'den alın, iPad veya iPhone'u uzak ekran olarak kullanın. PDF kılavuzlar dahil."},
- "videos":   {"en": "Rigo Smart Sound Engineer overview videos in English, Turkish and Chinese: smart mixer control, delay alignment and automix for live sound.",
-              "tr": "İngilizce, Türkçe ve Çince Rigo Smart Sound Engineer tanıtım videoları: canlı ses için akıllı mikser kontrolü, delay hizalama ve otomiks."},
+ "download": {"en": "Download Rigo Smart Console for macOS and Windows (installer or portable), get the Android app on Google Play, and use iPad or iPhone as a remote screen. PDF manuals included.",
+              "tr": "Rigo Smart Console'u macOS ve Windows (kurulum ya da taşınabilir) için indirin, Android uygulamasını Google Play'den alın, iPad veya iPhone'u uzak ekran olarak kullanın. PDF kılavuzlar dahil."},
+ "videos":   {"en": "Rigo Smart Console overview videos in English, Turkish and Chinese: smart mixer control, delay alignment and automix for live sound.",
+              "tr": "İngilizce, Türkçe ve Çince Rigo Smart Console tanıtım videoları: canlı ses için akıllı mikser kontrolü, delay hizalama ve otomiks."},
  "manual":   {"en": "Rigo user manual: connect a digital console, align delay towers, suppress feedback, run automix and line check, and control the mix from a phone or tablet.",
               "tr": "Rigo kullanım kılavuzu: dijital konsolu bağlama, delay kulelerini hizalama, feedback kesme, otomiks ve line check, telefon ya da tabletten miks kontrolü."},
- "support":  {"en": "Rigo Smart Sound Engineer support: answers to common questions about consoles, networks and demo mode, and how to reach us about a console or a feature.",
-              "tr": "Rigo Smart Sound Engineer destek: konsollar, ağ ve demo modu hakkında sık sorulan sorular, bir konsol ya da özellik için bize nasıl ulaşılır."},
- "privacy":  {"en": "Rigo Smart Sound Engineer privacy policy: no user accounts, no analytics tools, what stays on your device and how Google AdMob ads work in the free Android version.",
-              "tr": "Rigo Smart Sound Engineer gizlilik politikası: kullanıcı hesabı ve analiz aracı yok; cihazınızda kalan veriler ve ücretsiz Android sürümündeki Google AdMob reklamları."},
- "terms":    {"en": "Terms of use for Rigo Smart Sound Engineer, the live sound console control software for Mac, Windows and Android.",
-              "tr": "Mac, Windows ve Android için canlı ses konsol kontrol yazılımı Rigo Smart Sound Engineer'ın kullanım şartları."},
+ "support":  {"en": "Rigo Smart Console support: answers to common questions about consoles, networks and demo mode, and how to reach us about a console or a feature.",
+              "tr": "Rigo Smart Console destek: konsollar, ağ ve demo modu hakkında sık sorulan sorular, bir konsol ya da özellik için bize nasıl ulaşılır."},
+ "privacy":  {"en": "Rigo Smart Console privacy policy: no user accounts, no analytics tools, what stays on your device and how Google AdMob ads work in the free Android version.",
+              "tr": "Rigo Smart Console gizlilik politikası: kullanıcı hesabı ve analiz aracı yok; cihazınızda kalan veriler ve ücretsiz Android sürümündeki Google AdMob reklamları."},
+ "terms":    {"en": "Terms of use for Rigo Smart Console, the live sound console control software for Mac, Windows and Android.",
+              "tr": "Mac, Windows ve Android için canlı ses konsol kontrol yazılımı Rigo Smart Console'un kullanım şartları."},
 }
 
 def page_url(L, key):
@@ -63,7 +63,7 @@ def seo_head(L, key, title):
            f'<link rel="alternate" hreflang="tr" href="{tr_u}">',
            f'<link rel="alternate" hreflang="x-default" href="{en_u}">',
            '<meta property="og:type" content="website">',
-           '<meta property="og:site_name" content="Rigo Smart Sound Engineer">',
+           '<meta property="og:site_name" content="Rigo Smart Console">',
            f'<meta property="og:title" content="{t}">',
            f'<meta property="og:description" content="{d}">',
            f'<meta property="og:url" content="{page_url(L, key)}">',
@@ -73,7 +73,7 @@ def seo_head(L, key, title):
     if key == "index":
         import json
         ld = {"@context": "https://schema.org", "@type": "SoftwareApplication",
-              "name": "Rigo Smart Sound Engineer", "url": page_url(L, key),
+              "name": "Rigo Smart Console", "url": page_url(L, key),
               "applicationCategory": "MultimediaApplication",
               "operatingSystem": "macOS, Windows, Android",
               "description": DESC["index"][L], "image": f"{SITE}/shot-console.jpg",
@@ -101,11 +101,11 @@ def mark(cls="logo"):
 
 WORD = '<span class="word">r<span class="i">ı</span>go</span>'
 def brand(L):
-    return f'<a class="brand" href="{fn(L, "index")}" aria-label="Rigo">{mark()}<span class="bt">{WORD}<small>Smart Sound Engineer</small></span></a>'
+    return f'<a class="brand" href="{fn(L, "index")}" aria-label="Rigo">{mark()}<span class="bt">{WORD}<small>Smart Console</small></span></a>'
 
 # (YouTube id, language, title as published on the channel)
 VIDEOS = [
-    ("7unQU3vfgyI", "en", "Rigo Smart Sound Engineer – Live Sound Software: Mixer Control, Delay Alignment & Feedback Killer"),
+    ("7unQU3vfgyI", "en", "Rigo Smart Console – Live Sound Software: Mixer Control, Delay Alignment & Feedback Killer"),
 ]
 LANGNAME = {"en": {"en": "English", "tr": "Turkish", "zh": "Chinese"},
             "tr": {"en": "İngilizce", "tr": "Türkçe", "zh": "Çince"}}
@@ -137,7 +137,7 @@ def shot(img, alt, cls="fimg", lazy=True):
     """A screenshot shown inside an app window frame."""
     w, h = dims(img)
     ld = ' loading="lazy"' if lazy else ""
-    return (f'<figure class="{cls} win"><div class="wbar"><i></i><i></i><i></i><span>Rigo Smart Sound Engineer</span></div>'
+    return (f'<figure class="{cls} win"><div class="wbar"><i></i><i></i><i></i><span>Rigo Smart Console</span></div>'
             f'<img src="{img}" alt="{html.escape(alt)}"{ld} width="{w}" height="{h}"></figure>')
 
 def feat_row(n, img, alt, title, text, flip):
@@ -167,11 +167,11 @@ CONSOLES = [
 ]
 
 T = {
- "en": {"title": "Rigo Smart Sound Engineer · Live sound console control",
-        "desc": "Rigo Smart Sound Engineer controls digital mixing consoles from Mac, Windows, iPad and Android: delay tower alignment, feedback suppression, automix, line check and Smart StageMix.",
+ "en": {"title": "Rigo Smart Console · Live sound console control",
+        "desc": "Rigo Smart Console controls digital mixing consoles from Mac, Windows, iPad and Android: delay tower alignment, feedback suppression, automix, line check and Smart StageMix.",
         "foot_dev": f"Developed by {DEV}."},
- "tr": {"title": "Rigo Smart Sound Engineer · Canlı ses konsol kontrolü",
-        "desc": "Rigo Smart Sound Engineer, dijital mikser konsollarını Mac, Windows, iPad ve Android'den yönetir: delay kulesi hizalama, feedback kesme, otomiks, line check ve Smart StageMix.",
+ "tr": {"title": "Rigo Smart Console · Canlı ses konsol kontrolü",
+        "desc": "Rigo Smart Console, dijital mikser konsollarını Mac, Windows, iPad ve Android'den yönetir: delay kulesi hizalama, feedback kesme, otomiks, line check ve Smart StageMix.",
         "foot_dev": f"Geliştiren: {DEV}."},
 }
 
@@ -322,7 +322,7 @@ def home(L):
 <section class="hero"><div class="wrap">
   <div class="herohead">{mark("logo big")}<div>
     <p class="kicker">{'Live sound console software' if en else 'Canlı ses konsol yazılımı'}</p>
-    <h1>Rigo Smart Sound Engineer</h1>
+    <h1>Rigo Smart Console</h1>
   </div></div>
   <p class="lead">{'Control your digital console from a Mac, a PC, an iPad or an Android phone. Align delay towers, stop feedback, run automix and line check, and see the whole stage on one screen.' if en else 'Dijital konsolunuzu Mac, PC, iPad veya Android telefondan yönetin. Delay kulelerini hizalayın, feedback’i kesin, otomiks ve line check yapın, tüm sahneyi tek ekranda görün.'}</p>
   <p class="cta"><a class="btn" href="download.html">{'Download Rigo' if en else "Rigo'yu indir"}</a> <a class="btn ghost" href="videos.html">{'Watch the overview' if en else 'Tanıtımı izleyin'}</a></p>
@@ -355,7 +355,7 @@ def home(L):
 PRIVACY_DATE = {"en": "15 December 2026", "tr": "15 Aralık 2026"}
 PRIVACY = {
 "en": [
- ("Summary", "<p>Rigo Smart Sound Engineer (\"Rigo\") is live-sound software for macOS, Windows and Android. It works on your own device and your own local network. Rigo has no user accounts and contains no analytics tools. The free Android version shows ads from Google AdMob; buying Rigo Pro removes them. We do not collect or sell your personal data ourselves.</p>"),
+ ("Summary", "<p>Rigo Smart Console (\"Rigo\") is live-sound software for macOS, Windows and Android. It works on your own device and your own local network. Rigo has no user accounts and contains no analytics tools. The free Android version shows ads from Google AdMob; buying Rigo Pro removes them. We do not collect or sell your personal data ourselves.</p>"),
  ("What Rigo does on your device", "<ul>"
   "<li><b>Console connection.</b> Rigo finds and controls mixing consoles on your local network (Ethernet or Wi-Fi). Commands and meter data travel only between your device and your console. They are not sent to us.</li>"
   "<li><b>Microphone.</b> Rigo uses the microphone only when you start a feature that listens to the room, such as feedback detection or measurement. The audio is analysed on your device in real time. Rigo does not record or store it and does not send it anywhere.</li>"
@@ -376,7 +376,7 @@ PRIVACY = {
  ("Contact", "<p>Developed by Halil Altıkanat. For privacy questions, write to <a href=\"mailto:support@rigosmart.com\">support@rigosmart.com</a> or see the <a href=\"support.html\">Support page</a>.</p>"),
 ],
 "tr": [
- ("Özet", "<p>Rigo Smart Sound Engineer (\"Rigo\"), macOS, Windows ve Android için canlı ses yazılımıdır. Kendi cihazınızda ve kendi yerel ağınızda çalışır. Rigo'da kullanıcı hesabı ve analiz aracı yoktur. Ücretsiz Android sürümü Google AdMob reklamları gösterir; Rigo Pro satın alındığında reklamlar kalkar. Kişisel verilerinizi kendimiz toplamıyor ve satmıyoruz.</p>"),
+ ("Özet", "<p>Rigo Smart Console (\"Rigo\"), macOS, Windows ve Android için canlı ses yazılımıdır. Kendi cihazınızda ve kendi yerel ağınızda çalışır. Rigo'da kullanıcı hesabı ve analiz aracı yoktur. Ücretsiz Android sürümü Google AdMob reklamları gösterir; Rigo Pro satın alındığında reklamlar kalkar. Kişisel verilerinizi kendimiz toplamıyor ve satmıyoruz.</p>"),
  ("Rigo cihazınızda ne yapar", "<ul>"
   "<li><b>Konsol bağlantısı.</b> Rigo yerel ağınızdaki (Ethernet veya Wi-Fi) mikser konsollarını bulur ve yönetir. Komutlar ve metre verileri yalnızca cihazınız ile konsolunuz arasında gider. Bize gönderilmez.</li>"
   "<li><b>Mikrofon.</b> Rigo mikrofonu yalnızca salonu dinleyen bir özelliği (feedback tespiti veya ölçüm gibi) siz başlattığınızda kullanır. Ses cihazınızda anlık olarak analiz edilir. Rigo sesi kaydetmez, saklamaz ve hiçbir yere göndermez.</li>"
