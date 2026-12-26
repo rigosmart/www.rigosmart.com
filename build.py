@@ -67,7 +67,7 @@ def seo_head(L, key, title):
            f'<meta property="og:title" content="{t}">',
            f'<meta property="og:description" content="{d}">',
            f'<meta property="og:url" content="{page_url(L, key)}">',
-           f'<meta property="og:image" content="{SITE}/shot-console.jpg">',
+           f'<meta property="og:image" content="{SITE}/og-rigo.jpg">',
            f'<meta property="og:locale" content="{"en_US" if L == "en" else "tr_TR"}">',
            '<meta name="twitter:card" content="summary_large_image">']
     if key == "index":
@@ -76,7 +76,7 @@ def seo_head(L, key, title):
               "name": "Rigo Smart Console", "url": page_url(L, key),
               "applicationCategory": "MultimediaApplication",
               "operatingSystem": "macOS, Windows, Android",
-              "description": DESC["index"][L], "image": f"{SITE}/shot-console.jpg",
+              "description": DESC["index"][L], "image": f"{SITE}/og-rigo.jpg",
               "inLanguage": L, "softwareVersion": VERSION,
               "author": {"@type": "Person", "name": DEV, "jobTitle": "Developer"},
               "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}
@@ -118,9 +118,13 @@ def video(vid, title, lang=None):
             f'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>'
             f'<figcaption>{tag}{t}</figcaption></figure>')
 
-def dims(img):
-    """Width and height of a JPEG in this folder, so every <img> keeps its real proportions."""
-    with open(os.path.join(ROOT, img), "rb") as f:
+def png_size(path):
+    """Width and height of a PNG or JPEG file."""
+    with open(path, "rb") as f:
+        d = f.read(65536 if not path.endswith(".png") else 32)
+    if d[:8] == b"\x89PNG\r\n\x1a\n":
+        return int.from_bytes(d[16:20], "big"), int.from_bytes(d[20:24], "big")
+    with open(path, "rb") as f:
         d = f.read()
     i = 2
     while i < len(d):
@@ -131,30 +135,48 @@ def dims(img):
         if m in (0xC0, 0xC1, 0xC2):
             return int.from_bytes(d[i + 7:i + 9], "big"), int.from_bytes(d[i + 5:i + 7], "big")
         i += 2 + int.from_bytes(d[i + 2:i + 4], "big")
-    return 1600, 900
+    return 1600, 1000
 
-def shot(img, alt, cls="fimg", lazy=True):
-    """A screenshot shown inside an app window frame."""
-    w, h = dims(img)
-    ld = ' loading="lazy"' if lazy else ""
-    return (f'<figure class="{cls} win"><div class="wbar"><i></i><i></i><i></i><span>Rigo Smart Console</span></div>'
-            f'<img src="{img}" alt="{html.escape(alt)}"{ld} width="{w}" height="{h}"></figure>')
+# Screenshots sit next to the pages (flat, like every other file): ui-NAME-8k.png (desktop, 7680 x 4800) or NAME-3x.png (phone, native 3x), plus NAME-<width>.webp copies for the page.
+IMGDIR = ROOT
+def original(name):
+    for suf in ("-8k.png", "-3x.png", "-4x.png"):
+        if os.path.exists(os.path.join(IMGDIR, "ui-" + name + suf)):
+            return "ui-" + name + suf
+    raise FileNotFoundError(name)
 
-def feat_row(n, img, alt, title, text, flip):
-    w, h = dims(img)
-    if w / h > 1.6:
-        return f"""<section class="feat wide"><div class="wrap">
-  <div class="ftext"><p class="num">{n:02d}</p><h2>{title}</h2><p>{text}</p></div>
-  {shot(img, alt)}
-</div></section>"""
-    return f"""<section class="feat{' flip' if flip else ''}"><div class="wrap">
-  <div class="ftext"><p class="num">{n:02d}</p><h2>{title}</h2><p>{text}</p></div>
-  {shot(img, alt)}
-</div></section>"""
+def webps(name):
+    out = []
+    for f in os.listdir(IMGDIR):
+        m = re.fullmatch(re.escape("ui-" + name) + r"-(\d+)\.webp", f)
+        if m:
+            out.append(int(m.group(1)))
+    return sorted(out)
 
-def phone(img, alt, cap=""):
-    c = f"<figcaption>{cap}</figcaption>" if cap else ""
-    return f'<figure class="phone"><div class="pframe"><img src="{img}" alt="{alt}" loading="lazy" width="{dims(img)[0]}" height="{dims(img)[1]}"></div>{c}</figure>'
+def pic(name, alt, title, sizes="(max-width:1020px) 100vw, 62vw", lazy=True):
+    """A screenshot that opens in the viewer; one more click there shows the full-size original."""
+    o = original(name)
+    w, h = png_size(os.path.join(ROOT, o))
+    ws = webps(name)
+    mid = f"ui-{name}-{ws[-1]}.webp" if ws else o
+    small = f"ui-{name}-{ws[len(ws) // 2]}.webp" if ws else o
+    srcset = ", ".join(f"ui-{name}-{x}.webp {x}w" for x in ws)
+    ld = ' loading="lazy" decoding="async"' if lazy else ' fetchpriority="high"'
+    t = html.escape(title)
+    res = f"{w} × {h} px"
+    return (f'<a class="shotbox" href="{o}" data-full="{o}" data-mid="{mid}" data-title="{t}" data-res="{res}">'
+            f'<img src="{small}" srcset="{srcset}" sizes="{sizes}" alt="{html.escape(alt)}" width="{w}" height="{h}"{ld}></a>')
+
+def shot(name, alt, title, lazy=True, sizes="(max-width:1020px) 100vw, 62vw"):
+    """A desktop screenshot inside an app window frame."""
+    w, h = png_size(os.path.join(ROOT, original(name)))
+    tag = "8K" if w >= 7680 else f"{w}px"
+    return (f'<figure class="win"><div class="wbar"><i></i><i></i><i></i><span>Rigo Smart Console</span></div>'
+            f'<div style="position:relative">{pic(name, alt, title, sizes, lazy)}<span class="k8">{tag} · {w} × {h}</span></div></figure>')
+
+def phone(name, alt, cap):
+    return (f'<figure class="phone rv"><div class="pframe">{pic(name, alt, cap, "(max-width:640px) 44vw, 230px")}</div>'
+            f'<figcaption>{cap}</figcaption></figure>')
 
 CONSOLES = [
     # (console, connection, Rigo functions EN, TR)
@@ -191,81 +213,6 @@ T = {
         "desc": "Rigo Smart Console, dijital mikser konsollarını Mac, Windows, iPad ve Android'den yönetir: delay kulesi hizalama, feedback kesme, otomiks, line check ve Smart StageMix.",
         "foot_dev": f"Geliştiren: {DEV}."},
 }
-
-FEATURES = [
-  # (image, alt, EN title, EN text, TR title, TR text)
-  ("shot-console.jpg", "Rigo console view with three consoles connected",
-   "One surface for every console",
-   "Faders, mute, gate, compressor, EQ and insert status for every channel, with Input, Aux, Bus, Matrix and DCA layers. Connect several consoles at once and switch between them with one tap. Write mode decides when changes go to the desk: the red REC button in the header turns it on and off, so you can prepare a show without touching the live mix.",
-   "Her konsol için tek yüzey",
-   "Her kanal için fader, mute, gate, kompresör, EQ ve insert durumu; Input, Aux, Bus, Matrix ve DCA katmanları. Aynı anda birden fazla konsola bağlanın, tek dokunuşla aralarında geçin. Değişikliklerin masaya ne zaman gideceğine Write modu karar verir; üst paneldeki kırmızı REC tuşu onu açıp kapatır, böylece canlı mikse dokunmadan şov hazırlayabilirsiniz."),
-  ("shot-compeq.jpg", "Rigo channel processing with gate, compressor and EQ",
-   "Gate, compressor and EQ on every channel",
-   "Open a channel to see its preamp, gate, compressor and 4-band parametric EQ, each with a live curve. Rigo Smart suggests a starting EQ and compression for the instrument on that channel, and one button applies it. When a value moves, it moves on the console, the computer and the phone together.",
-   "Her kanalda gate, kompresör ve EQ",
-   "Bir kanalı açın: preamp, gate, kompresör ve 4 bantlı parametrik EQ canlı eğrileriyle karşınızda. Rigo Smart, o kanaldaki enstrüman için başlangıç EQ ve kompresyon ayarı önerir, tek tuşla uygulanır. Bir değer değiştiğinde konsolda, bilgisayarda ve telefonda birlikte değişir."),
-  ("shot-align.jpg", "Rigo delay tower alignment panel",
-   "Delay tower alignment",
-   "Enter the distance to the tower and the air temperature. Rigo computes the speed of sound, adds a Haas offset and writes the delay to the chosen output: Out 1-16 on X32, Matrix or Main on WING, Matrix on Yamaha.",
-   "Delay kulesi hizalama",
-   "Kuleye olan mesafeyi ve hava sıcaklığını girin. Rigo ses hızını hesaplar, Haas payını ekler ve gecikmeyi seçilen çıkışa yazar: X32'de Out 1-16, WING'de Matrix veya Main, Yamaha'da Matrix."),
-  ("shot-delay.jpg", "Rigo monitor and output delay list",
-   "Every output, measured or set by hand",
-   "Type milliseconds, nudge by 0.1 or 1 ms, compute from distance, or send pink noise to a single output and measure it automatically. Every output keeps its own delay, so towers at different distances never share one value.",
-   "Her çıkış: ölçerek ya da elle",
-   "Milisaniye yazın, 0,1 veya 1 ms adımlarla oynatın, mesafeden hesaplayın ya da tek bir çıkışa pink noise gönderip otomatik ölçün. Her çıkışın kendi gecikmesi vardır; farklı mesafedeki kuleler aynı değeri paylaşmaz."),
-  ("shot-feedback.jpg", "Rigo feedback detection panel",
-   "Automatic feedback suppression",
-   "A microphone on the computer listens to the stage. Peaks that grow and stay at one frequency are caught as feedback, and in auto mode Rigo writes a narrow notch into the target bus EQ.",
-   "Otomatik feedback kesme",
-   "Bilgisayardaki mikrofon sahneyi dinler. Büyüyen ve tek frekansta kalan tepeler feedback olarak yakalanır; otomatik modda Rigo hedef bus EQ'suna dar bir notch yazar."),
-  ("shot-stagemix.jpg", "Rigo Smart StageMix stage plot",
-   "Smart StageMix",
-   "Every channel appears as its instrument, at its place on the stage. The ring shows the live level, the number shows the fader, red means muted. Tap an instrument to open its channel, drag it to where it really stands and move whole groups with one group fader.",
-   "Smart StageMix",
-   "Her kanal, enstrümanının çizimiyle sahnedeki yerinde görünür. Halka canlı seviyeyi, rakam fader'ı gösterir, kırmızı mute demektir. Kanalını açmak için enstrümana dokunun, sahnedeki gerçek yerine sürükleyin, grupları tek bir grup fader'ıyla yönetin."),
-  ("shot-automix.jpg", "Rigo automix view",
-   "Automix for speech",
-   "Gain sharing on the Dugan principle, using the console's own meters and writing to its faders. The talker's microphone opens while the others duck, so total gain stays constant. Priority and linked pairs are set per channel.",
-   "Konuşma için otomiks",
-   "Dugan prensibine göre kazanç paylaşımı; konsolun kendi metrelerini kullanır ve fader'lara yazar. Konuşanın mikrofonu açılır, diğerleri kısılır; toplam kazanç sabit kalır. Öncelik ve bağlı çiftler kanal bazında ayarlanır."),
-  ("shot-linecheck.jpg", "Rigo line check view",
-   "Line check in minutes",
-   "Give signal to each microphone in turn. Rigo marks the live channel, holds the peak, flags clipping or weak signals and suggests trim for a −12 dBFS peak. Apply all suggested trims with one button.",
-   "Dakikalar içinde line check",
-   "Her mikrofona sırayla sinyal verin. Rigo canlı kanalı işaretler, tepe değeri tutar, clip veya zayıf sinyali bildirir ve −12 dBFS tepe için trim önerir. Tüm önerileri tek tuşla uygulayın."),
-  ("shot-diagnose.jpg", "Rigo system health panel",
-   "System health at a glance",
-   "Diagnose reads the whole console and reports what needs a look: a tower output that is named but muted, several outputs sharing one delay, and other set-up mistakes, summed up in one health score out of 100 with critical, warning and info counts. A drawing of your console marks the layer it is checking, and a finding can come with a one-tap fix, such as Unmute Matrix 2.",
-   "Sistem sağlığı tek bakışta",
-   "Diagnose tüm konsolu okur ve bakılması gerekenleri bildirir: isimli ama mute bir kule çıkışı, aynı gecikmeyi paylaşan çıkışlar ve diğer kurulum hataları; hepsi 100 üzerinden tek bir sağlık puanında, kritik, uyarı ve bilgi sayılarıyla. Konsolunuzun çizimi kontrol edilen katmanı gösterir; bir bulgu, Matrix 2'nin sesini açmak gibi tek dokunuşla düzeltilebilir."),
-]
-
-MORE = {
-  "en": [("Monitor mix on the phone", "A musician scans a QR code and sets only their own mix: channels, own level, reverb and delay. The drums are one group fader. The engineer can lock it."),
-         ("Sends as faders", "Every send of a channel is a fader and shows the value the desk really took."),
-         ("Monitor ring-out", "Raises a wedge bus step by step, finds each feedback frequency, writes a notch and leaves a safety margin."),
-         ("Measurement", "System and wireless latency calibration, distance reference and auto measure for every output."),
-         ("DAW multitrack", "Names and arms DAW tracks from the console channel names; record, play and stop from Rigo."),
-         ("Show, rider and patch", "Save the console and input list as a show, compare before loading, keep rider and patch together."),
-         ("I/O patch and setup", "Inputs, outputs and console settings in one place."),
-         ("Undo and history", "Every change Rigo makes can be stepped back."),
-         ("Demo consoles", "Learn Rigo with a simulated desk for every console family, no hardware needed."),
-         ("Ten languages", "The app speaks ten languages. Manuals in English, Turkish, Spanish and Chinese.")],
-  "tr": [("Telefonda monitör miks", "Müzisyen kare kodu okutur ve yalnızca kendi miksini ayarlar: kanallar, kendi sesi, reverb ve delay. Davul tek grup faderdir. Mühendis kilitleyebilir."),
-         ("Fader olarak send'ler", "Bir kanalın bütün send'leri faderdir ve masanın gerçekten aldığı değeri gösterir."),
-         ("Monitör ring-out", "Wedge bus'ı adım adım yükseltir, her feedback frekansını bulur, notch yazar ve güvenlik payı bırakır."),
-         ("Ölçüm", "Sistem ve kablosuz gecikme kalibrasyonu, mesafe referansı ve her çıkış için otomatik ölçüm."),
-         ("DAW çok kanallı kayıt", "DAW kanallarını konsol kanal adlarıyla adlandırır ve kayda hazırlar; kayıt, çalma ve durdurma Rigo'dan."),
-         ("Şov, rider ve patch", "Konsolu ve input listesini şov olarak kaydedin, yüklemeden önce farkı görün, rider ve patch'i birlikte tutun."),
-         ("I/O patch ve kurulum", "Girişler, çıkışlar ve konsol ayarları tek yerde."),
-         ("Geri al ve geçmiş", "Rigo'nun yaptığı her değişiklik geri alınabilir."),
-         ("Demo konsollar", "Rigo'yu her konsol ailesinin simüle masasıyla öğrenin; donanım gerekmez."),
-         ("On dil", "Uygulama on dilde çalışır. Kılavuzlar İngilizce, Türkçe, İspanyolca ve Çince.")],
-}
-
-STATS = {"en": [("3+", "consoles at once"), ("130+", "mixer models"), ("4", "platforms"), ("10", "app languages")],
-         "tr": [("3+", "aynı anda konsol"), ("130+", "mikser modeli"), ("4", "platform"), ("10", "uygulama dili")]}
 
 DOWNLOADS = [
   # key, file, size, EN name, EN note, TR name, TR note
@@ -310,66 +257,394 @@ def tech(L):
     rows = "".join(f'<tr><td style="width:32%">{a}</td><td>{b}</td></tr>' for a, b in TECH[L])
     return f'<table class="spec">{rows}</table>'
 
-def mobile(L):
+# ---------------------------------------------------------------- what Rigo does, grouped the way a show runs
+# Each item: (image, alt, EN title, EN text, EN points, TR title, TR text, TR points). Every sentence describes a panel of Rigo 0.9.1.
+CHAPTERS = [
+ ("prep", {"en": "Before the show", "tr": "Şovdan önce"},
+  {"en": "Start from a ready input list", "tr": "Hazır bir input listesiyle başlayın"},
+  {"en": "Load a preset for the job, keep the rider and patch with the show, and see every connection of the desk in one place.",
+   "tr": "İşe uygun bir preset yükleyin, rider ve patch'i şovla birlikte saklayın, masanın tüm bağlantılarını tek yerde görün."},
+  [("presets", "Rigo presets: input lists for live music, studio, TV, radio, theatre, conference, worship and orchestra",
+    "Presets for real jobs",
+    "Choose the kind of work, from studio recording, television and streaming to live music, theatre, conference, worship and orchestra, then pick a full input list such as Rock band, Jazz quartet, Turkish music ensemble or Festival stage, 32 ch. Each line brings its mic, stand, +48V, gain, low cut and a starting point for EQ, gate and compressor, along with colours, DCAs, mute groups and bus names.",
+    ["See what will change before anything is sent", "+48V is switched only after you confirm it", "Faders, mutes and routing are never part of a preset", "Every step can be undone"],
+    "Gerçek işler için presetler",
+    "İşin türünü seçin: stüdyo kaydı, televizyon ve yayın, canlı müzik, tiyatro, konferans, ibadet ya da orkestra. Ardından Rock band, Caz kuarteti, Türk müziği topluluğu veya 32 kanallı festival sahnesi gibi hazır bir input listesi alın. Her satır mikrofonunu, standını, +48V'sini, gain'ini, low cut'ını ve EQ, gate, kompresör için başlangıç ayarını; renkleri, DCA'ları, mute gruplarını ve bus isimlerini getirir.",
+    ["Gönderilmeden önce neyin değişeceğini görün", "+48V yalnızca siz onaylayınca açılır", "Fader, mute ve yönlendirme presete hiç girmez", "Her adım geri alınabilir"]),
+   ("show-rider", "Rigo Show, Rider and Patch window",
+    "Show, rider and patch together",
+    "Save the console and its input list as a show with notes. Before you load one, Rigo shows what it would change on the desk, so a show from yesterday never surprises you. The rider and the patch sit in the same window.",
+    ["Show files with notes", "Compare before you apply", "Rider input list and patch side by side"],
+    "Şov, rider ve patch bir arada",
+    "Konsolu ve input listesini notlarıyla birlikte şov olarak kaydedin. Bir şovu yüklemeden önce Rigo masada neyi değiştireceğini gösterir; dünkü şov sizi şaşırtmaz. Rider ve patch aynı pencerededir.",
+    ["Notlu şov dosyaları", "Uygulamadan önce karşılaştırın", "Rider input listesi ve patch yan yana"]),
+   ("io-patch", "Rigo I/O patch with all console connections",
+    "Every connection of the desk",
+    "Mic and line inputs, AES50 A and B, the card slot (USB, Dante or MADI), aux, Ultranet, AES/EBU, the USB recorder and the clock. Open one to set its blocks: AES50 outputs to stage boxes, card and local outputs, and the source, tap point and polarity of every XLR output. Yamaha Rio, Tio and RSio stage boxes show gain, +48V and HPF straight from the box.",
+    ["Inputs and outputs in one list", "Source, tap and polarity per output", "Stage box gain, +48V and HPF"],
+    "Masanın tüm bağlantıları",
+    "Mikrofon ve line girişleri, AES50 A ve B, kart yuvası (USB, Dante veya MADI), aux, Ultranet, AES/EBU, USB kayıt ve clock. Birini açıp bloklarını ayarlayın: stage box'lara giden AES50 çıkışları, kart ve yerel çıkışlar, her XLR çıkışının kaynağı, alım noktası ve polaritesi. Yamaha Rio, Tio ve RSio stage box'larında gain, +48V ve HPF doğrudan kutudan okunur.",
+    ["Girişler ve çıkışlar tek listede", "Çıkış başına kaynak, alım noktası ve polarite", "Stage box gain, +48V ve HPF"])]),
+ ("check", {"en": "Soundcheck", "tr": "Soundcheck"},
+  {"en": "A soundcheck that keeps its own list", "tr": "Kendi listesini tutan bir soundcheck"},
+  {"en": "Rigo walks you through the checks in order and remembers what is done, so nothing is skipped when the doors open early.",
+   "tr": "Rigo kontrolleri sırayla yaptırır ve neyin bittiğini hatırlar; kapılar erken açılsa da hiçbir adım atlanmaz."},
+  [("soundcheck", "Rigo soundcheck steps from line check to a safety copy",
+    "Soundcheck, step by step",
+    "Six steps in the order a crew works: line check and gain, polarity and measurement with pink noise, delay for towers and fills, ringing out the monitors, a last look at system health, and a safety copy of the whole state that you can return to with one key.",
+    ["Start any step on its own", "Each step opens the right panel", "Safety copy before the doors open"],
+    "Adım adım soundcheck",
+    "Ekibin çalıştığı sırayla altı adım: line check ve gain, pink noise ile polarite ve ölçüm, kule ve fill'ler için delay, monitörlerin ring-out'u, sistem sağlığına son bakış ve tüm durumun tek tuşla dönülebilen bir güvenlik kopyası.",
+    ["Her adımı tek başına başlatın", "Her adım doğru paneli açar", "Kapılar açılmadan güvenlik kopyası"]),
+   ("line-check", "Rigo line check with trim suggestions",
+    "Line check in minutes",
+    "Give signal to each microphone in turn. Rigo marks the live channel, holds the peak, flags weak or clipping signals and suggests a trim for every input. Apply all suggestions with one button and filter for the channels that still wait or have a problem.",
+    ["Peak hold per channel", "Weak and clip warnings", "One button applies every suggested trim"],
+    "Dakikalar içinde line check",
+    "Her mikrofona sırayla sinyal verin. Rigo canlı kanalı işaretler, tepe değeri tutar, zayıf veya clip olan sinyali bildirir ve her giriş için trim önerir. Tüm önerileri tek tuşla uygulayın; bekleyen veya sorunlu kanalları süzün.",
+    ["Kanal başına tepe tutma", "Zayıf sinyal ve clip uyarısı", "Önerilen tüm trim'ler tek tuşla"]),
+   ("ring-out", "Rigo monitor ring-out",
+    "Monitor ring-out",
+    "Pick a wedge, an in-ear mix or a matrix. Rigo raises it step by step and writes a notch only when a tone is proven to be feedback, then leaves the safety margin you set. Step size, the most notches and the highest level are yours to choose.",
+    ["Works per bus and per matrix", "A notch only for proven feedback", "Safety margin below the feedback point"],
+    "Monitör ring-out",
+    "Bir wedge, in-ear miksi ya da matrix seçin. Rigo onu adım adım yükseltir, bir ton feedback olduğu kanıtlanınca notch yazar ve belirlediğiniz güvenlik payını bırakır. Adım büyüklüğü, en fazla notch sayısı ve en yüksek seviye sizin seçiminiz.",
+    ["Bus ve matrix bazında çalışır", "Yalnızca kanıtlanmış feedback'e notch", "Feedback noktasının altında güvenlik payı"])]),
+ ("tune", {"en": "System tuning", "tr": "Sistem ayarı"},
+  {"en": "Towers in time, no laser needed", "tr": "Kuleler zamanında, lazer gerekmez"},
+  {"en": "Measure with a microphone, set every output by distance or by ear, and let Rigo look over the whole system before the show.",
+   "tr": "Mikrofonla ölçün, her çıkışı mesafeye ya da kulağa göre ayarlayın, şovdan önce Rigo tüm sisteme baksın."},
+  [("measure", "Rigo measurement: devices, calibration, tower alignment and tuning EQ",
+    "Measurement with a microphone",
+    "Connect a measurement mic through a USB interface or use the built-in one. Rigo calibrates the latency of the system and of a wireless link, so a wireless mic can be your measurement mic. Towers can be aligned without a reference signal or from two arrivals, and a tuning EQ page follows.",
+    ["Wireless latency calibration", "Distance reference for absolute values", "Tower alignment without a reference"],
+    "Mikrofonla ölçüm",
+    "Ölçüm mikrofonunu USB ses kartıyla bağlayın ya da dahili mikrofonu kullanın. Rigo sistemin ve kablosuz hattın gecikmesini kalibre eder; böylece kablosuz mikrofon ölçüm mikrofonunuz olabilir. Kuleler referans sinyali olmadan ya da iki varıştan hizalanır; ardından tuning EQ sayfası gelir.",
+    ["Kablosuz gecikme kalibrasyonu", "Mutlak değer için mesafe referansı", "Referanssız kule hizalama"]),
+   ("delay", "Rigo output delay page with pink noise per output",
+    "Every output, measured or set by hand",
+    "Each output keeps its own delay. Type milliseconds, nudge by 0.1, 1 or 10 ms, work in metres or feet with the air temperature, send pink noise to a single output, measure with the mic or move several outputs together.",
+    ["ms, m and ft with temperature", "Pink noise under every output", "Measure with mic, move together, zero"],
+    "Her çıkış: ölçerek ya da elle",
+    "Her çıkışın kendi gecikmesi vardır. Milisaniye yazın, 0,1, 1 veya 10 ms adımlarla oynatın, hava sıcaklığıyla metre ya da feet olarak çalışın, tek bir çıkışa pink noise gönderin, mikrofonla ölçün ya da birden fazla çıkışı birlikte kaydırın.",
+    ["Sıcaklıkla ms, m ve ft", "Her çıkışın altında pink noise", "Mikrofonla ölç, birlikte kaydır, sıfırla"]),
+   ("diagnose", "Rigo system health with a drawing of the console",
+    "System health at a glance",
+    "Diagnose reads the whole console and scores it out of 100. A muted matrix that feeds a tower, several towers sharing one delay and other set-up mistakes are listed as critical, warning or info, many with a one-tap fix such as Unmute Matrix 2. A drawing of your console shows the layer it is checking.",
+    ["Health score out of 100", "Critical, warning and info", "One-tap fixes"],
+    "Sistem sağlığı tek bakışta",
+    "Diagnose tüm konsolu okur ve 100 üzerinden puan verir. Kuleyi besleyen mute bir matrix, aynı gecikmeyi paylaşan kuleler ve diğer kurulum hataları kritik, uyarı ve bilgi olarak listelenir; çoğu Matrix 2'nin sesini aç gibi tek dokunuşla düzelir. Konsolunuzun çizimi kontrol edilen katmanı gösterir.",
+    ["100 üzerinden sağlık puanı", "Kritik, uyarı ve bilgi", "Tek dokunuşla düzeltme"])]),
+ ("mix", {"en": "During the show", "tr": "Şov sırasında"},
+  {"en": "Mix faster than on the desk itself", "tr": "Masanın kendisinden hızlı miksleyin"},
+  {"en": "Channel processing with a smart starting point, the effects as hardware, sends for many channels at once, and the stage as a picture.",
+   "tr": "Akıllı başlangıç noktasıyla kanal işleme, donanım görünümünde efektler, birçok kanala aynı anda send ve resim olarak sahne."},
+  [("channel-x32", "Rigo channel editor with preamp, gate, compressor and EQ",
+    "Every channel, with a smart starting point",
+    "Open a channel to see its preamp, gate, compressor, four-band EQ and insert, each with a live curve. Rigo Smart suggests a starting EQ and compression for the instrument on that channel and applies it with one button, and Smart gain measures the input for four seconds before it sets the trim.",
+    ["HPF, gate, compressor, EQ and insert", "Rigo Smart EQ + Comp per instrument", "Sends, +48V and channel delay on the same page"],
+    "Her kanal, akıllı bir başlangıçla",
+    "Bir kanalı açın: preamp, gate, kompresör, dört bantlı EQ ve insert canlı eğrileriyle karşınızda. Rigo Smart, o kanaldaki enstrüman için başlangıç EQ ve kompresyon önerir ve tek tuşla uygular; Smart gain trim'i ayarlamadan önce girişi dört saniye ölçer.",
+    ["HPF, gate, kompresör, EQ ve insert", "Enstrüman başına Rigo Smart EQ + Comp", "Send, +48V ve kanal delay aynı sayfada"]),
+   ("fx-rack", "Rigo FX rack with a hall reverb drawn as hardware",
+    "The FX rack, drawn as hardware",
+    "Eight effect slots with the console's own effects as real-looking units: knobs, a live picture of the reverb tail and a VU meter. Below them sit talkback A and B, monitor and solo, mute groups and DCA assignment, the parts of the desk you usually dig for.",
+    ["Eight FX slots with live displays", "Talkback, monitor and solo", "Mute groups and DCA assign"],
+    "Donanım gibi çizilmiş FX rack",
+    "Konsolun kendi efektleriyle sekiz efekt yuvası, gerçek cihaz görünümünde: düğmeler, reverb kuyruğunun canlı resmi ve VU metre. Altında talkback A ve B, monitör ve solo, mute grupları ve DCA ataması; masada genelde aradığınız bölümler.",
+    ["Canlı ekranlı sekiz FX yuvası", "Talkback, monitör ve solo", "Mute grupları ve DCA ataması"]),
+   ("group-send", "Rigo group send for many channels at once",
+    "Group send",
+    "Select any channels and send them to a bus in one move, pre or post fader, on or off, at the level you set. Copy a whole mix from one bus to another when a second wedge needs the same start.",
+    ["Many channels to one bus", "Pre or post, on or off", "Copy a mix"],
+    "Grup send",
+    "İstediğiniz kanalları seçin ve tek hamlede bir bus'a gönderin: pre ya da post fader, açık ya da kapalı, belirlediğiniz seviyede. İkinci bir wedge aynı başlangıcı istediğinde bütün bir miksi başka bus'a kopyalayın.",
+    ["Birçok kanal tek bus'a", "Pre ya da post, açık ya da kapalı", "Miks kopyalama"]),
+   ("stage-mix", "Rigo Smart StageMix with instruments on the stage",
+    "Smart StageMix",
+    "Every channel appears as its instrument at its place on stage. The ring shows the live level and the number the fader. Tap an instrument to open its channel, drag it to where it really stands, and move drums, guitars, keys or vocals with one group fader.",
+    ["Instruments drawn where they stand", "Group faders for whole sections", "Tap to open the channel"],
+    "Smart StageMix",
+    "Her kanal, enstrümanının çizimiyle sahnedeki yerinde görünür. Halka canlı seviyeyi, rakam fader'ı gösterir. Kanalını açmak için enstrümana dokunun, gerçek yerine sürükleyin; davulu, gitarları, klavyeleri ya da vokalleri tek grup fader'ıyla yönetin.",
+    ["Enstrümanlar durdukları yerde", "Bölümler için grup fader", "Dokun, kanal açılsın"]),
+   ("automix", "Rigo automix for speech microphones",
+    "Automix for speech",
+    "The microphone of the person speaking opens and the others go down by themselves, using the console's own meters and faders. Set priority, link two channels, choose a fast, normal or smooth response and limit the deepest reduction.",
+    ["Gain sharing on the console's own faders", "Priority and linked pairs", "Fast, normal or smooth"],
+    "Konuşma için otomiks",
+    "Konuşan kişinin mikrofonu açılır, diğerleri kendiliğinden kısılır; konsolun kendi metreleri ve fader'ları kullanılır. Öncelik verin, iki kanalı bağlayın, hızlı, normal ya da yumuşak tepki seçin ve en derin kısmayı sınırlayın.",
+    ["Konsolun kendi fader'larıyla kazanç paylaşımı", "Öncelik ve bağlı çiftler", "Hızlı, normal ya da yumuşak"]),
+   ("record-daw", "Rigo DAW multitrack recording page",
+    "Multitrack recording in your DAW",
+    "Rigo names and arms the tracks in Ableton Live or REAPER from the console's channel names and runs record, play, stop, tempo and markers. The audio itself travels through the console's own USB, Dante or AVB card.",
+    ["Ableton Live, REAPER or any OSC DAW", "Tracks named from the console", "Record, play, stop and markers"],
+    "DAW'da çok kanallı kayıt",
+    "Rigo, Ableton Live ya da REAPER'daki kanalları konsolun kanal isimleriyle adlandırır, kayda hazırlar; kayıt, çalma, durdurma, tempo ve marker'ı yönetir. Sesin kendisi konsolun USB, Dante ya da AVB kartından gider.",
+    ["Ableton Live, REAPER ya da OSC destekli DAW", "Kanallar konsoldan adlandırılır", "Kayıt, çalma, durdurma ve marker"]),
+   ("x32-pro", "Rigo X32 Pro page with deep console settings",
+    "The deep settings, without menus",
+    "Stereo links, bus and matrix links, the mono and centre bus, solo and monitor preferences, talkback routing, scene safe, the recorder, RTA, user keys, P16 and DP48. Everything stays read-only until you turn write mode on.",
+    ["Links, solo and talkback", "Scene safe, recorder and RTA", "P16 and DP48 personal mixers"],
+    "Menüsüz derin ayarlar",
+    "Stereo link'ler, bus ve matrix link'leri, mono ve center bus, solo ve monitör tercihleri, talkback yönlendirmesi, scene safe, kayıt cihazı, RTA, user key'ler, P16 ve DP48. Yazma modu açılana kadar hepsi yalnızca okunur.",
+    ["Link'ler, solo ve talkback", "Scene safe, kayıt ve RTA", "P16 ve DP48 kişisel mikserler"])]),
+ ("anywhere", {"en": "Anywhere in the room", "tr": "Salonun her yerinden"},
+  {"en": "Walk the room. Hand out the monitors.", "tr": "Salonu dolaşın. Monitörleri dağıtın."},
+  {"en": "The computer stays at front of house. You, the musicians and the crew join from phones and tablets on the same Wi-Fi.",
+   "tr": "Bilgisayar FOH'ta kalır. Siz, müzisyenler ve ekip aynı Wi-Fi'daki telefon ve tabletlerden katılırsınız."},
+  [("devices", "Rigo devices page with QR code, roles and MIDI",
+    "Devices and roles",
+    "Show a QR code and a PIN, and choose what the next device may do: full access, monitor only or view only. Rigo checks the console link every few seconds, connects MIDI controllers such as Mackie Control surfaces, saves battery on tablets and keeps what it learned about each console model in a file you can export.",
+    ["Full access, monitor or view only", "MIDI controllers and Mackie Control", "Connection check and battery saver"],
+    "Cihazlar ve roller",
+    "Bir QR kod ve PIN gösterin, sıradaki cihazın ne yapabileceğini seçin: tam erişim, yalnızca monitör ya da yalnızca izleme. Rigo konsol bağlantısını birkaç saniyede bir kontrol eder, Mackie Control gibi MIDI kontrolcülere bağlanır, tablette pil tasarrufu yapar ve her konsol modeli için öğrendiklerini dışa aktarılabilen bir dosyada saklar.",
+    ["Tam erişim, monitör ya da izleme", "MIDI kontrolcüler ve Mackie Control", "Bağlantı kontrolü ve pil tasarrufu"]),
+   ("monitor-mix", "Rigo monitor mix page with a QR code per bus",
+    "Monitor mix on the musicians' phones",
+    "Each musician scans the code of their own bus and sets only their own mix from a phone browser: the channels they need, their own level, reverb and delay. Stereo in-ear pairs are supported, and the engineer can lock a mix at any time.",
+    ["One QR code per monitor bus", "No app needed on the musician's phone", "The engineer can lock it"],
+    "Müzisyenin telefonunda monitör miksi",
+    "Her müzisyen kendi bus'ının kodunu okutur ve telefon tarayıcısından yalnızca kendi miksini ayarlar: ihtiyaç duyduğu kanallar, kendi sesi, reverb ve delay. Stereo in-ear çiftleri desteklenir; mühendis bir miksi her an kilitleyebilir.",
+    ["Her monitör bus'ı için bir QR kod", "Müzisyenin telefonunda uygulama gerekmez", "Mühendis kilitleyebilir"])]),
+]
+
+STATS = {"en": [(130, "+", "mixer models"), (3, "+", "consoles at once"), (10, "", "app languages"), (5, "", "platforms")],
+         "tr": [(130, "+", "mikser modeli"), (3, "+", "aynı anda konsol"), (10, "", "uygulama dili"), (5, "", "platform")]}
+
+SAFE = {"en": [("Write mode", "Nothing reaches the console until you press the red REC key. Prepare a whole show without touching the live mix."),
+               ("Undo and history", "Every change Rigo makes is listed and can be taken back, one step or back to a snapshot."),
+               ("Checked twice", "Each change is read back from the console; a change the desk missed is sent again."),
+               ("Lost link warning", "If a console stops answering, Rigo says so on top of the mixer at once.")],
+        "tr": [("Yazma modu", "Kırmızı REC tuşuna basana kadar konsola hiçbir şey gitmez. Canlı mikse dokunmadan bütün bir şovu hazırlayın."),
+               ("Geri al ve geçmiş", "Rigo'nun yaptığı her değişiklik listelenir; bir adım ya da bir snapshot'a kadar geri alınabilir."),
+               ("İki kez kontrol", "Her değişiklik konsoldan geri okunur; masanın kaçırdığı değişiklik yeniden gönderilir."),
+               ("Bağlantı uyarısı", "Bir konsol cevap vermeyi bırakırsa Rigo bunu hemen mikserin üstünde söyler.")]}
+
+MORE = {"en": [("Smart Console", "Rigo searches the network, recognises the desk and reads its functions before the mixer opens. A desk no driver knows can be taught by moving its controls."),
+               ("Feedback detector", "During the show the computer's microphone listens for tones that grow and stay; in auto mode Rigo writes a narrow notch into the target bus EQ."),
+               ("Several consoles", "Connect FOH, monitors and a broadcast desk at once and switch between them with one tap."),
+               ("My layers", "Put the channels you reach for most on a layer of your own, and arrange tabs by holding and sliding them."),
+               ("Themes", "Rigo can follow the colours of the connected console, or use a fixed dark or light look."),
+               ("Demo consoles", "Every supported family has a simulated desk, so you can learn Rigo without hardware."),
+               ("Updates", "The desktop editions update themselves, never while a console is connected."),
+               ("Ten languages", "English, Turkish, Chinese, German, Spanish, French, Italian, Portuguese, Russian and Japanese.")],
+        "tr": [("Smart Console", "Rigo ağı tarar, masayı tanır ve mikser açılmadan önce işlevlerini okur. Hiçbir sürücünün bilmediği bir masa, düğmeleri oynatılarak öğretilebilir."),
+               ("Feedback dedektörü", "Şov sırasında bilgisayarın mikrofonu büyüyen ve kalan tonları dinler; otomatik modda Rigo hedef bus EQ'suna dar bir notch yazar."),
+               ("Birden fazla konsol", "FOH, monitör ve yayın masasına aynı anda bağlanın, tek dokunuşla aralarında geçin."),
+               ("Katmanlarım", "En çok kullandığınız kanalları kendi katmanınıza koyun; sekmeleri basılı tutup kaydırarak dizin."),
+               ("Temalar", "Rigo bağlı konsolun renklerine uyabilir ya da sabit koyu veya açık görünüm kullanır."),
+               ("Demo konsollar", "Desteklenen her ailenin simüle bir masası var; Rigo'yu donanımsız öğrenin."),
+               ("Güncellemeler", "Masaüstü sürümleri kendini günceller; konsol bağlıyken asla."),
+               ("On dil", "İngilizce, Türkçe, Çince, Almanca, İspanyolca, Fransızca, İtalyanca, Portekizce, Rusça ve Japonca.")]}
+
+# Rigo 0.9.1's own support table (ui_catalog.js): 12 function groups per console family, 1 = works, 0.5 = partly or not yet checked, 0 = not yet.
+SUPPORT_KEYS = [("fmn", "Faders, mutes, names", "Fader, mute, isim"), ("proc", "Channel processing", "Kanal işleme"),
+                ("outeq", "Output tuning EQ", "Çıkış tuning EQ"), ("sends", "Sends and matrix", "Send ve matrix"),
+                ("io", "I/O patch", "I/O patch"), ("scenes", "Scenes", "Sahneler"), ("meters", "Live meters", "Canlı metre"),
+                ("automix", "Automix and line check", "Otomiks ve line check"), ("fx", "FX rack", "FX rack"),
+                ("delay", "Output delay", "Çıkış delay"), ("osc", "Oscillator", "Osilatör"), ("disc", "Auto discovery", "Otomatik bulma")]
+SUPPORT = {
+    "x32": (1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1), "wing": (1, 1, 1, 1, 1, 1, .5, .5, 1, 1, 1, 1), "xair": (1, 1, 1, 1, .5, 1, 1, 1, 1, 0, 0, 1),
+    "sui": (1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1), "qu": (1, 1, 1, 1, .5, 1, 1, 1, .5, 1, 0, 1), "dm7": (1, 1, 1, 1, .5, 1, 1, 1, 0, .5, 0, 1),
+    "dm3": (1, 1, 1, 1, .5, 1, 1, 1, 0, .5, 0, 1), "rivage": (1, 1, 1, 1, .5, 1, .5, 0, 0, 1, 1, 1), "rme": (1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0),
+    "psl": (1, .5, .5, 1, .5, 1, 1, 1, 0, .5, 0, 1), "motu": (1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 1), "tf": (1, .5, .5, 1, .5, 1, 1, 1, 0, 0, 0, 1),
+    "digico": (1, 1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0), "hmdm": (1, .5, .5, .5, .5, .5, 1, .5, .5, .5, 0, 1), "mkd": (1, .5, 0, 1, 0, 1, 1, 1, 0, 0, 0, 1),
+    "cl": (1, .5, 0, 1, 1, 1, .5, 0, 0, 0, 0, 1), "dlive": (1, .5, 1, 1, 0, 1, 0, 0, 0, 0, 0, 1), "avantis": (1, .5, 1, 1, 0, 1, 0, 0, 0, 0, 0, 1),
+    "lawo": (1, .5, .5, .5, 0, 0, .5, .5, 0, .5, 0, 1), "lv1": (1, .5, 0, .5, 0, 1, .5, 0, 0, 0, 0, 1), "rcf": (1, .5, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0),
+    "ahm": (1, .5, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1), "sq": (.5, .5, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1), "quv": (1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1),
+    "gld": (1, 0, 0, .5, 0, 1, 0, 0, 0, 0, 0, 1), "doc": (1, .5, 0, .5, 0, .5, 0, 0, 0, 0, 0, 1), "sprk": (0, 0, 0, 0, 0, .5, 0, 0, .5, 0, 0, 0)}
+FAMILIES = [  # (name, support key, free in every edition)
+    ("Behringer X32 · Midas M32", "x32", True), ("Behringer WING", "wing", True), ("Behringer X Air · Midas MR", "xair", True),
+    ("Soundcraft Ui12 · Ui16 · Ui24R", "sui", False), ("Allen & Heath Qu-16 · Qu-24 · Qu-32", "qu", False),
+    ("Yamaha DM7", "dm7", False), ("Yamaha DM3", "dm3", False), ("Yamaha Rivage PM", "rivage", False), ("RME TotalMix FX", "rme", False),
+    ("PreSonus StudioLive III", "psl", False), ("MOTU AVB", "motu", False), ("Yamaha TF", "tf", False), ("DiGiCo SD · Quantum", "digico", False),
+    ("HM Audio DM16 · DM32 · DM64 Pro", "hmdm", False), ("Mackie DL32S", "mkd", False), ("Yamaha CL · QL", "cl", False),
+    ("Allen & Heath dLive", "dlive", False), ("Allen & Heath Avantis", "avantis", False), ("Lawo mc²", "lawo", False),
+    ("Waves LV1", "lv1", False), ("RCF M 18 · M 20X", "rcf", False), ("Allen & Heath AHM", "ahm", False), ("Allen & Heath SQ", "sq", False),
+    ("Allen & Heath Qu-5 · Qu-6 · Qu-7", "quv", False), ("Allen & Heath GLD", "gld", False),
+    ("Roland M · A&H CQ, iLive · DiGiCo S", "doc", False), ("Waves SuperRack", "sprk", False)]
+
+def pct(key):
+    return round(sum(SUPPORT[key]) / len(SUPPORT[key]) * 100)
+
+def batteries(L, top=None):
     en = L == "en"
-    return f"""<section class="sec mobile"><div class="wrap">
-  <div class="mhead"><p class="kicker">iPad · iPhone · Android</p>
-  <h2 class="big">{'The mixer in your hand' if en else 'Mikser elinizde'}</h2>
-  <p>{'Keep the computer at front of house and walk the room with a phone or tablet. Scan the QR code on the same Wi-Fi and the full Rigo surface opens: channels, compressor and EQ, alignment, system health and the complete menu. The session is protected with a PIN.' if en else 'Bilgisayar FOH’ta kalır, siz elinizde telefon veya tabletle salonu dolaşırsınız. Aynı Wi-Fi’da QR kodu okutun, Rigo’nun tüm yüzeyi açılır: kanallar, kompresör ve EQ, hizalama, sistem sağlığı ve tüm menü. Oturum PIN ile korunur.'}</p></div>
-  <div class="phones">
-   {phone('m-console.jpg', 'Rigo on Android: console', 'Console' if en else 'Konsol')}
-   {phone('m-comp.jpg', 'Rigo on Android: compressor', 'Compressor' if en else 'Kompresör')}
-   {phone('m-align.jpg', 'Rigo on Android: delay alignment', 'Align' if en else 'Hizalama')}
-   {phone('m-diagnose.jpg', 'Rigo on Android: system health', 'System health' if en else 'Sistem sağlığı')}
-  </div>
+    fams = sorted(FAMILIES, key=lambda f: -pct(f[1]))[:top] if top else sorted(FAMILIES, key=lambda f: -pct(f[1]))
+    out = []
+    for name, k, free in fams:
+        p = pct(k)
+        col = "var(--grn)" if p >= 80 else "var(--yel)" if p >= 50 else "var(--or)"
+        missing = [(a if en else b) for (kk, a, b), v in zip(SUPPORT_KEYS, SUPPORT[k]) if v == 0]
+        badge = f'<span class="free">{"Free" if en else "Ücretsiz"}</span>' if free else '<span class="pro">Pro</span>'
+        note = (("Not yet: " if en else "Henüz yok: ") + ", ".join(missing)) if missing else ("Every function group" if en else "Tüm işlev grupları")
+        out.append(f'<div class="bat" style="--p:{p}%;--c:{col}"><b>{html.escape(name)}{badge}</b><em>{p}%</em>'
+                   f'<span class="cell"><i></i></span><small>{html.escape(note)}</small></div>')
+    return '<div class="bats">' + "".join(out) + "</div>"
+
+ICONS = {
+ "Write mode": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg>',
+ "undo": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+ "check": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l4 4L17 6"/><path d="M11 16l2 2 8-10"/></svg>',
+ "link": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',
+}
+SAFE_IC = [ICONS["Write mode"], ICONS["undo"], ICONS["check"], ICONS["link"]]
+
+GALLERY = [  # image, EN, TR
+    ("mixer-x32", "Mixer · X32", "Mikser · X32"), ("channel-x32", "Channel editor", "Kanal düzenleyici"), ("fx-rack", "FX rack", "FX rack"),
+    ("group-send", "Group send", "Grup send"), ("io-patch", "I/O patch", "I/O patch"), ("show-rider", "Show · Rider · Patch", "Şov · Rider · Patch"),
+    ("soundcheck", "Soundcheck", "Soundcheck"), ("line-check", "Line check", "Line check"), ("ring-out", "Ring-out", "Ring-out"),
+    ("measure", "Measure", "Ölçüm"), ("delay", "Delay", "Delay"), ("stage-mix", "Smart StageMix", "Smart StageMix"),
+    ("automix", "Automix", "Otomiks"), ("record-daw", "Record · DAW", "Kayıt · DAW"), ("presets", "Presets", "Presetler"),
+    ("x32-pro", "X32 Pro", "X32 Pro"), ("devices", "Devices", "Cihazlar"), ("setup", "Setup and scenes", "Kurulum ve sahneler"),
+    ("diagnose", "System health", "Sistem sağlığı"), ("monitor-mix", "Monitor mix", "Monitör miksi"), ("mixer-wing", "Mixer · WING", "Mikser · WING"),
+    ("mixer-cl5", "Mixer · Yamaha CL5", "Mikser · Yamaha CL5"), ("console-picker", "Console picker", "Konsol seçici"),
+    ("console-catalog", "Choose your console", "Konsolunuzu seçin")]
+
+PHONES = [("phone-mixer", "Mixer", "Mikser"), ("phone-channel", "Channel", "Kanal"), ("phone-delay", "Tower delay", "Kule gecikmesi"),
+          ("phone-diagnose", "System health", "Sistem sağlığı"), ("phone-stage", "Stage", "Sahne")]
+
+def avail(name):
+    try:
+        original(name)
+        return True
+    except FileNotFoundError:
+        return False
+
+def gallery(L):
+    en = L == "en"
+    cells = []
+    for img, te, tt in GALLERY:
+        if not avail(img):
+            continue
+        t = te if en else tt
+        o = original(img)
+        ws = webps(img)
+        cells.append(f'<a class="rv" href="{o}" data-full="{o}" data-mid="ui-{img}-{ws[-1]}.webp" data-title="{html.escape(t)}" data-res="7680 × 4800 px">'
+                     f'<img src="ui-{img}-960.webp" alt="{html.escape(t)}" width="960" height="600" loading="lazy" decoding="async"><span>{html.escape(t)}</span></a>')
+    return '<div class="gal">' + "".join(cells) + "</div>"
+
+def feat(n, img, alt, title, text, points, flip):
+    pts = "".join(f"<li>{p}</li>" for p in points)
+    return f"""<section class="feat{' flip' if flip else ''}"><div class="wrap">
+  <div class="ftext rv"><span class="tag">{n:02d}</span><h3>{title}</h3><p>{text}</p><ul class="ticks">{pts}</ul></div>
+  <div class="rv d1">{shot(img, alt, title)}</div>
 </div></section>"""
+
+def chapters(L):
+    en = L == "en"
+    out, n, flip = [], 0, False
+    for ci, (cid, kick, title, intro, items) in enumerate(CHAPTERS):
+        out.append(f'<section class="chapter" id="{cid}"><div class="wrap rv"><p class="num">{ci + 1:02d} · {kick[L].upper()}</p>'
+                   f'<h2 class="big">{title[L]}</h2><p class="lead">{intro[L]}</p></div></section>')
+        for img, alt, te, xe, pe, tt, xt, pt in items:
+            if not avail(img):
+                continue
+            n += 1
+            out.append(feat(n, img, alt, te if en else tt, xe if en else xt, pe if en else pt, flip))
+            flip = not flip
+        if cid == "anywhere":
+            out.append(phones(L))
+    return "".join(out)
+
+def phones(L):
+    en = L == "en"
+    ph = "".join(phone(p, ("Rigo on a phone: " if en else "Telefonda Rigo: ") + (e if en else t), e if en else t) for p, e, t in PHONES if avail(p))
+    if not ph:
+        return ""
+    return f"""<section class="sec tight center"><div class="wrap">
+  <h3 class="rv">{'The full surface on a phone' if en else 'Telefonda tam yüzey'}</h3>
+  <p class="rv" style="max-width:640px;margin:0 auto;color:var(--mute)">{'Scan the QR code on the same Wi-Fi and the whole of Rigo opens, protected by a PIN. Install the Android app from Google Play, or add Rigo to the home screen on iPad and iPhone.' if en else "Aynı Wi-Fi'da QR kodu okutun; PIN korumalı tüm Rigo açılır. Android uygulamasını Google Play'den kurun ya da iPad ve iPhone'da Rigo'yu ana ekrana ekleyin."}</p>
+  <div class="phones">{ph}</div>
+</div></section>"""
+
+def switcher(L):
+    en = L == "en"
+    tabs = [("mixer-x32", "Behringer X32", "Behringer X32 and Midas M32: colour scribble strips, mute keys and the six familiar layers.",
+             "Behringer X32 ve Midas M32: renkli scribble şeritleri, mute tuşları ve alışık olduğunuz altı katman."),
+            ("mixer-wing", "Behringer WING", "WING: twelve-channel banks, its own layer names and its teal accent.",
+             "WING: on ikilik kanal bankları, kendi katman isimleri ve turkuaz vurgusu."),
+            ("mixer-cl5", "Yamaha CL5", "Yamaha CL: ON keys, EDIT and SEL on every strip and the bank select of the real desk.",
+             "Yamaha CL: her şeritte ON, EDIT ve SEL tuşları ve gerçek masanın bank select bölümü.")]
+    tabs = [t for t in tabs if avail(t[0])]
+    bt = "".join(f'<button type="button" role="tab" aria-selected="{"true" if i == 0 else "false"}"{" class=on" if i == 0 else ""}>{n}</button>' for i, (_, n, _, _) in enumerate(tabs))
+    ps = "".join(f'<div class="pane{" on" if i == 0 else ""}" role="tabpanel">{shot(img, n + " in Rigo", n, lazy=i > 0, sizes="(max-width:1300px) 100vw, 1240px")}<p class="cap">{ce if en else ct}</p></div>'
+                 for i, (img, n, ce, ct) in enumerate(tabs))
+    return f'<div class="switch center"><div class="tabs" role="tablist">{bt}</div><div class="panes">{ps}</div></div>'
 
 def home(L):
     en = L == "en"
-    rows = []
-    # The hero already shows the console view, so the home page starts with the second feature.
-    flip = False
-    for n, (img, alt, te, xe, tt, xt) in enumerate(FEATURES[1:]):
-        title, text = (te, xe) if en else (tt, xt)
-        rows.append(feat_row(n + 1, img, alt, title, text, flip))
-        if dims(img)[0] / dims(img)[1] <= 1.6:
-            flip = not flip
-        if n == 0:
-            rows.append(mobile(L))
-    more = "".join(f'<div class="mi"><h3>{h}</h3><p>{t}</p></div>' for h, t in MORE[L])
-    stats = "".join(f'<div><b>{a}</b><span>{b}</span></div>' for a, b in STATS[L])
+    stats = "".join(f'<div><b data-n="{n}" data-s="{s}">{n}{s}</b><span>{t}</span></div>' for n, s, t in STATS[L])
+    safe = "".join(f'<div class="card rv d{i % 4}"><div class="ic">{SAFE_IC[i]}</div><h3>{h}</h3><p>{t}</p></div>' for i, (h, t) in enumerate(SAFE[L]))
+    more = "".join(f'<div class="card rv d{i % 4}"><h3>{h}</h3><p>{t}</p></div>' for i, (h, t) in enumerate(MORE[L]))
     v = ([(vid, t) for vid, lg, t in VIDEOS if lg == L] or [(vid, t) for vid, lg, t in VIDEOS if lg == "en"])[0]
+    play = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'
+    down = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></svg>'
     return f"""
-<section class="hero"><div class="wrap">
-  <div class="herohead">{mark("logo big")}<div>
-    <p class="kicker">{'Live sound console software' if en else 'Canlı ses konsol yazılımı'}</p>
-    <h1>Rigo Smart Console</h1>
-  </div></div>
-  <p class="lead">{'Control your digital console from a Mac, a PC, an iPad or an Android phone. Align delay towers, stop feedback, run automix and line check, and see the whole stage on one screen.' if en else 'Dijital konsolunuzu Mac, PC, iPad veya Android telefondan yönetin. Delay kulelerini hizalayın, feedback’i kesin, otomiks ve line check yapın, tüm sahneyi tek ekranda görün.'}</p>
-  <p class="cta"><a class="btn" href="download.html">{'Download Rigo' if en else "Rigo'yu indir"}</a> <a class="btn ghost" href="videos.html">{'Watch the overview' if en else 'Tanıtımı izleyin'}</a></p>
-  {shot("shot-console.jpg", "Rigo console view", "heroshot", False)}
-  <div class="stats">{stats}</div>
+<section class="hero">
+  <canvas class="hero-bg" aria-hidden="true"></canvas>
+  <div class="wrap hero-in">
+    <a class="badge rv" href="download.html"><i>{'New' if en else 'Yeni'}</i>{'Version' if en else 'Sürüm'} {VERSION} · {'presets, soundcheck, FX rack and more' if en else 'presetler, soundcheck, FX rack ve dahası'} →</a>
+    <h1 class="rv d1">{'Your console.' if en else 'Konsolunuz.'}<br><span class="grad">{'Now smarter.' if en else 'Artık daha akıllı.'}</span></h1>
+    <p class="lead rv d2">{'Rigo Smart Console runs your digital mixer from a Mac, a PC, an iPad or a phone. Load a preset, check every line, align the towers, ring out the wedges and mix the show, with the whole stage on one screen.' if en else 'Rigo Smart Console dijital mikserinizi Mac, PC, iPad ya da telefondan yönetir. Preset yükleyin, her hattı kontrol edin, kuleleri hizalayın, wedge’leri ring-out edin ve şovu mikslerken tüm sahneyi tek ekranda görün.'}</p>
+    <p class="cta rv d3"><a class="btn" href="download.html">{down}{'Download for Mac and Windows' if en else 'Mac ve Windows için indir'}</a> <a class="btn ghost" href="{PLAY_TEST}">{'Get it on Google Play' if en else "Google Play'den al"}</a></p>
+    <div class="plats rv d3"><span>macOS</span><span>Windows</span><span>iPad</span><span>iPhone</span><span>Android</span></div>
+  </div>
+  <div class="stage3d"><div class="tilt glow">{shot("mixer-x32", "Rigo Smart Console mixer view with three demo consoles", "Rigo Smart Console · Mixer", False, "(max-width:1340px) 100vw, 1300px")}</div></div>
+  <div class="wrap"><div class="stats">{stats}</div></div>
+</section>
+
+<section class="sec center"><div class="wrap">
+  <p class="kicker rv">{'One app, every desk' if en else 'Tek uygulama, her masa'}</p>
+  <h2 class="big rv d1">{'It looks like the console you are on' if en else 'Bağlı olduğunuz konsola benzer'}</h2>
+  <p class="lead rv d2">{'Rigo draws each console family the way its own surface is laid out, with its own layers, keys and colours. Connect several desks at once and move between them with one tap.' if en else 'Rigo her konsol ailesini kendi yüzeyinin düzeniyle çizer: kendi katmanları, tuşları ve renkleriyle. Birden fazla masaya aynı anda bağlanın, tek dokunuşla aralarında geçin.'}</p>
+  <div class="rv d2">{switcher(L)}</div>
 </div></section>
-{''.join(rows)}
+
+{chapters(L)}
+
 <section class="sec band"><div class="wrap">
-  <p class="kicker">{'Also in Rigo' if en else "Rigo'da ayrıca"}</p>
-  <h2 class="big">{'Everything the engineer needs, in one app' if en else 'Teknisyenin ihtiyacı olan her şey tek uygulamada'}</h2>
-  <div class="grid4">{more}</div>
+  <div class="center"><p class="kicker rv">{'Safe at a live show' if en else 'Canlı şovda güvenli'}</p>
+  <h2 class="big rv d1">{'Nothing changes until you say so' if en else 'Siz demeden hiçbir şey değişmez'}</h2></div>
+  <div class="grid4" style="margin-top:50px">{safe}</div>
 </div></section>
-<section class="sec"><div class="wrap cols2v">
-  <div><p class="kicker">Video</p><h2 class="big">{'See it in action' if en else 'Çalışırken izleyin'}</h2>
+
+<section class="sec"><div class="wrap">
+  <div class="center"><p class="kicker rv">{'Also in Rigo' if en else "Rigo'da ayrıca"}</p>
+  <h2 class="big rv d1">{'Everything the engineer reaches for' if en else 'Teknisyenin uzandığı her şey'}</h2></div>
+  <div class="grid4" style="margin-top:50px">{more}</div>
+</div></section>
+
+<section class="sec band"><div class="wrap">
+  <div class="center"><p class="kicker rv">{'Console support' if en else 'Konsol desteği'}</p>
+  <h2 class="big rv d1">{'Charged for your desk' if en else 'Masanız için şarjlı'}</h2>
+  <p class="lead rv d2">{'Each bar shows how many of Rigo’s twelve function groups already work on that family, taken from Rigo’s own support table. Behringer and Midas are free; the other families open with Rigo Pro.' if en else 'Her çubuk, Rigo’nun on iki işlev grubundan kaçının o ailede bugün çalıştığını gösterir; değerler Rigo’nun kendi destek tablosundan alınır. Behringer ve Midas ücretsiz; diğer aileler Rigo Pro ile açılır.'}</p></div>
+  {batteries(L, 9)}
+  <p class="center" style="margin-top:30px"><a class="arrow" href="consoles.html">{'All consoles and details' if en else 'Tüm konsollar ve ayrıntılar'}</a></p>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="center"><p class="kicker rv">{'Gallery' if en else 'Galeri'}</p>
+  <h2 class="big rv d1">{'Every panel in 8K' if en else 'Her panel 8K'}</h2>
+  <p class="lead rv d2">{'Rendered by Rigo itself at 7680 × 4800 pixels, the real interface of version' if en else 'Rigo’nun kendisi tarafından 7680 × 4800 piksel çizildi; sürüm'} {VERSION}{' with demo consoles. Click any picture, then click again to see every pixel.' if en else ' arayüzü, demo konsollarla. Bir resme tıklayın, her pikseli görmek için bir kez daha tıklayın.'}</p></div>
+  {gallery(L)}
+</div></section>
+
+<section class="sec band"><div class="wrap cols2v">
+  <div class="rv"><p class="kicker">Video</p><h2 class="big">{'See it in action' if en else 'Çalışırken izleyin'}</h2>
   <p>{'A short tour of mixer control, delay alignment and automix.' if en else 'Mikser kontrolü, delay hizalama ve otomikse kısa bir bakış.'}</p>
   <p><a class="arrow" href="videos.html">{'All videos' if en else 'Tüm videolar'}</a></p></div>
-  <div>{video(*v)}</div>
+  <div class="rv d1">{video(*v)}</div>
 </div></section>
+
 <section class="sec"><div class="wrap cols2v">
-  <div><p class="kicker">{'Specifications' if en else 'Teknik özellikler'}</p><h2 class="big">{'Technical data' if en else 'Teknik veriler'}</h2></div>
-  <div>{tech(L)}</div>
+  <div class="rv"><p class="kicker">{'Specifications' if en else 'Teknik özellikler'}</p><h2 class="big">{'Technical data' if en else 'Teknik veriler'}</h2></div>
+  <div class="rv d1">{tech(L)}</div>
 </div></section>
+
 <section class="ctaband"><div class="wrap">
-  <h2>{'Ready for your next show' if en else 'Bir sonraki şovunuza hazır'}</h2>
-  <p>{'Rigo runs on macOS and Windows, with iPad, iPhone and Android as remote screens.' if en else "Rigo macOS ve Windows'ta çalışır; iPad, iPhone ve Android uzaktan ekran olur."}</p>
-  <p class="cta"><a class="btn" href="download.html">{'Download Rigo' if en else "Rigo'yu indir"}</a> <a class="btn ghost" href="manual.html">{'Read the manual' if en else 'Kılavuzu okuyun'}</a></p>
+  <h2 class="rv">{'Ready for your next show' if en else 'Bir sonraki şovunuza hazır'}</h2>
+  <p class="lead rv d1" style="margin:0 auto">{'Rigo runs on macOS and Windows, with iPad, iPhone and Android as remote screens. Try it with the demo consoles, no hardware needed.' if en else "Rigo macOS ve Windows'ta çalışır; iPad, iPhone ve Android uzaktan ekran olur. Demo konsollarla donanımsız deneyin."}</p>
+  <p class="cta rv d2"><a class="btn" href="download.html">{down}{'Download Rigo' if en else "Rigo'yu indir"}</a> <a class="btn ghost" href="manual.html">{'Read the manual' if en else 'Kılavuzu okuyun'}</a></p>
 </div></section>
 """
 
@@ -439,40 +714,49 @@ def pages(L):
     P = {}
     P["index"] = (T[L]["title"], home(L))
 
-    cards = []
-    flip = False
-    for n, (img, alt, te, xe, tt, xt) in enumerate(FEATURES):
-        cards.append(feat_row(n + 1, img, alt, te if en else tt, xe if en else xt, flip))
-        if dims(img)[0] / dims(img)[1] <= 1.6:
-            flip = not flip
-    more = "".join(f'<div class="mi"><h3>{h}</h3><p>{t}</p></div>' for h, t in MORE[L])
+    more = "".join(f'<div class="card rv d{i % 4}"><h3>{h}</h3><p>{t}</p></div>' for i, (h, t) in enumerate(MORE[L]))
     P["features"] = ("Features · Rigo" if en else "Özellikler · Rigo", f"""
 <section class="intro"><div class="wrap">
-  <p class="kicker">{'Features' if en else 'Özellikler'}</p>
+  <p class="kicker">{'Features' if en else 'Özellikler'} · {'Version' if en else 'Sürüm'} {VERSION}</p>
   <h1>{'Smart tools for live sound' if en else 'Canlı ses için akıllı araçlar'}</h1>
-  <p>{'Rigo connects to your console over the network and adds the tools a sound engineer reaches for at every show: alignment, feedback control, automix, line check and a live picture of the stage.' if en else 'Rigo konsolunuza ağ üzerinden bağlanır ve ses teknisyeninin her şovda ihtiyaç duyduğu araçları ekler: hizalama, feedback kontrolü, otomiks, line check ve sahnenin canlı görüntüsü.'}</p>
+  <p>{'Rigo connects to your console over the network and adds the tools a sound engineer reaches for at every show, in the order a show runs: preparing, soundcheck, system tuning, mixing and working from anywhere in the room.' if en else 'Rigo konsolunuza ağ üzerinden bağlanır ve ses teknisyeninin her şovda uzandığı araçları şovun akış sırasıyla ekler: hazırlık, soundcheck, sistem ayarı, miks ve salonun her yerinden çalışma.'}</p>
 </div></section>
-{''.join(cards)}
-{mobile(L)}
+{chapters(L)}
 <section class="sec band"><div class="wrap">
-  <h2 class="big">{'More tools' if en else 'Diğer araçlar'}</h2>
-  <div class="grid4">{more}</div>
+  <div class="center"><h2 class="big rv">{'More tools' if en else 'Diğer araçlar'}</h2></div>
+  <div class="grid4" style="margin-top:44px">{more}</div>
+</div></section>
+<section class="sec"><div class="wrap">
+  <div class="center"><p class="kicker rv">{'Gallery' if en else 'Galeri'}</p><h2 class="big rv d1">{'Every panel in 8K' if en else 'Her panel 8K'}</h2></div>
+  {gallery(L)}
 </div></section>""")
 
     head = ("<tr><th>Console</th><th>Connection</th><th>Rigo functions</th></tr>" if en
             else "<tr><th>Konsol</th><th>Bağlantı</th><th>Rigo işlevleri</th></tr>")
     loc = (lambda c: c) if en else (lambda c: c.replace(" series", " serisi"))
     rows = "".join(f"<tr><td><b>{loc(c if en else tr_names(c))}</b></td><td>{conn}</td><td>{fe if en else ft}</td></tr>" for c, conn, fe, ft in CONSOLES)
+    keys = ", ".join((a if en else b) for _, a, b in SUPPORT_KEYS)
+    pick = shot("console-catalog", "Rigo console picker with brands", "Choose your console" if en else "Konsolunuzu seçin") if avail("console-catalog") else ""
     P["consoles"] = ("Consoles · Rigo" if en else "Konsollar · Rigo", f"""
 <section class="intro"><div class="wrap">
   <p class="kicker">{'Consoles' if en else 'Konsollar'}</p>
   <h1>{'Works with the desks you use' if en else 'Kullandığınız masalarla çalışır'}</h1>
-  <p>{'Rigo talks to each console over its own network control protocol. Connect by cable or through a Wi-Fi access point, scan the network and the desk appears in Rigo.' if en else 'Rigo her konsolla kendi ağ kontrol protokolü üzerinden konuşur. Kabloyla veya Wi-Fi erişim noktasıyla bağlanın, ağı tarayın; masa Rigo’da görünür.'}</p>
+  <p>{'Rigo talks to each console over its own network control protocol. Connect by cable or through a Wi-Fi access point, scan the network and the desk appears in Rigo, or let Smart Console find it for you.' if en else 'Rigo her konsolla kendi ağ kontrol protokolü üzerinden konuşur. Kabloyla veya Wi-Fi erişim noktasıyla bağlanın, ağı tarayın; masa Rigo’da görünür ya da Smart Console onu sizin için bulur.'}</p>
 </div></section>
 <section class="sec" style="padding-top:0"><div class="wrap">
-  <div class="tscroll"><table>{head}{rows}</table></div>
+  <h2 class="rv">{'Support level per family' if en else 'Aile başına destek seviyesi'}</h2>
+  <p class="rv" style="max-width:820px">{'The bar shows how many of Rigo’s twelve function groups work on that family today, from Rigo’s own support table (a function that works in part counts as half): ' if en else 'Çubuk, Rigo’nun on iki işlev grubundan kaçının o ailede bugün çalıştığını gösterir; değerler Rigo’nun kendi destek tablosundan alınır (kısmen çalışan işlev yarım sayılır): '}{keys}. {'Behringer and Midas are free in every edition; the other families open with Rigo Pro.' if en else 'Behringer ve Midas her sürümde ücretsizdir; diğer aileler Rigo Pro ile açılır.'}</p>
+  {batteries(L)}
+</div></section>
+<section class="sec tight"><div class="wrap">
+  <div class="rv">{pick}</div>
+</div></section>
+<section class="sec" style="padding-top:20px"><div class="wrap">
+  <h2 class="rv">{'Every model and protocol' if en else 'Tüm modeller ve protokoller'}</h2>
+  <div class="tscroll rv"><table>{head}{rows}</table></div>
   <p class="small" style="margin-top:16px">{'Available functions can differ by console model and firmware. New controls are tested with simulated desks first; models marked * have not been tried on the real device yet. Check names, faders and meters on a muted system before a show.' if en else 'Kullanılabilen işlevler konsol modeline ve firmware sürümüne göre değişebilir. Yeni kontroller önce simüle masalarla denenir; * işaretli modeller gerçek cihazda henüz denenmedi. Konserden önce isimleri, faderleri ve metreleri sesi kapalı bir sistemde kontrol edin.'}</p>
 </div></section>""")
+
 
     steps = ([("Download", "Pick your platform below."), ("Install", "macOS: drag to Applications. Windows: run the installer."),
               ("Connect", "Join the console's network and press Scan, or try the demo consoles first.")] if en else
@@ -591,10 +875,12 @@ def page(L, key, title, body):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06080b">
 <title>{title}</title>
 {seo_head(L, key, title)}
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="site.css?v=7">
+<link rel="stylesheet" href="site.css?v=9">
+<script src="site.js?v=9" defer></script>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -602,6 +888,7 @@ def page(L, key, title, body):
   <nav class="nav">{nav}</nav>
   <div class="lang">{lang}</div>
   <a class="btn sm" href="{fn(L, 'download')}">{dl}</a>
+  <button class="burger" type="button" aria-label="{'Menu' if en else 'Menü'}"><span></span><span></span><span></span></button>
 </div></header>
 <main>{body}
 </main>
