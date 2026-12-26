@@ -778,7 +778,7 @@ def pages(L):
 <section class="sec band"><div class="wrap">
   <h2 class="big">{'Up and running in three steps' if en else 'Üç adımda hazır'}</h2>
   <div class="steps">{st}</div>
-  <p class="small" style="margin-top:22px">{'macOS, first start: Rigo is not yet signed by Apple, so macOS blocks it once. Open Rigo, press Done, then go to System Settings, Privacy &amp; Security, scroll down and press Open Anyway next to Rigo. On macOS 14 and earlier you can also right-click Rigo and choose Open. Rigo needs the free Python 3; if it is missing, Rigo offers to install it. Apple silicon Macs need macOS 11 or later, Intel Macs macOS 10.13 or later; on macOS 10.13 and 10.14 install Python 3 from python.org.' if en else 'macOS ilk açılış: Rigo henüz Apple tarafından imzalı değil, bu yüzden macOS bir kez engeller. Rigo’yu açın, Bitti’ye basın, sonra Sistem Ayarları, Gizlilik ve Güvenlik bölümünde aşağı inip Rigo’nun yanındaki Yine de Aç’a basın. macOS 14 ve öncesinde Rigo’ya sağ tıklayıp Aç da diyebilirsiniz. Rigo ücretsiz Python 3 ister; yoksa kurmayı kendisi önerir. Apple silikon Mac’lerde macOS 11, Intel Mac’lerde macOS 10.13 veya üstü gerekir; macOS 10.13 ve 10.14’te Python 3’ü python.org’dan kurun.'}</p>
+  <p class="small" style="margin-top:22px">{'macOS: Rigo is signed with an Apple Developer ID and checked by Apple. Drag it to Applications and open it; macOS asks once whether to open an app from the internet. Rigo needs the free Python 3; if it is missing, Rigo offers to install it. Apple silicon Macs need macOS 11 or later, Intel Macs macOS 10.13 or later; on macOS 10.13 and 10.14 install Python 3 from python.org.' if en else 'macOS: Rigo, Apple Developer ID ile imzalıdır ve Apple tarafından denetlenmiştir. Uygulamalar klasörüne sürükleyip açın; macOS yalnızca bir kez internetten indirilen uygulamayı açmak isteyip istemediğinizi sorar. Rigo ücretsiz Python 3 ister; yoksa kurmayı kendisi önerir. Apple silikon Mac’lerde macOS 11, Intel Mac’lerde macOS 10.13 veya üstü gerekir; macOS 10.13 ve 10.14’te Python 3’ü python.org’dan kurun.'}</p>
   <p class="small" style="margin-top:22px">{'Windows may show "Windows protected your PC": choose More info, then Run anyway. If the firewall asks, allow Rigo on private networks so it can reach the console.' if en else 'Windows "Bilgisayarınız korundu" derse: Ek bilgi, sonra Yine de çalıştır. Güvenlik duvarı sorarsa Rigo’ya özel ağlarda izin verin; konsola erişmesi için gereklidir.'}</p>
 </div></section>""")
 
@@ -880,7 +880,7 @@ def page(L, key, title, body):
 <meta name="theme-color" content="#06080b">
 <title>{title}</title>
 {seo_head(L, key, title)}
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
 <link rel="stylesheet" href="site.css?v=9">
 <script src="site.js?v=9" defer></script>
 </head>
