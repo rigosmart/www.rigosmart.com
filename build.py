@@ -10,7 +10,7 @@ MAIL = {"support": "support@rigosmart.com", "info": "info@rigosmart.com", "busin
         "marketing": "marketing@rigosmart.com"}
 ml = lambda k: f'<a href="mailto:{MAIL[k]}">{MAIL[k]}</a>'
 YEAR = "2026"
-VERSION = "0.9.4"
+VERSION = "0.9.6"
 REPO = "https://github.com/rigosmart/www.rigosmart.com"
 REL = REPO + "/releases/latest"
 DL = REL + "/download/"
@@ -21,7 +21,7 @@ PLAY_TEST = "https://play.google.com/apps/internaltest/4700717307950098555"
 CHANNEL = "https://www.youtube.com/@RIGOSMART"
 LINKEDIN = "https://www.linkedin.com/company/rigosmart/"
 SITE = "https://www.rigosmart.com"   # canonical address (https + www); used for canonical, hreflang, sitemap
-UPDATED = "2026-12-26"               # lastmod date written into sitemap.xml
+UPDATED = "2026-12-27"               # lastmod date written into sitemap.xml
 
 # One description per page (Google shows it under the title in search results).
 DESC = {
