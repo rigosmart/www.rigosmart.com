@@ -10,7 +10,7 @@ MAIL = {"support": "support@rigosmart.com", "info": "info@rigosmart.com", "busin
         "marketing": "marketing@rigosmart.com"}
 ml = lambda k: f'<a href="mailto:{MAIL[k]}">{MAIL[k]}</a>'
 YEAR = "2026"
-VERSION = "0.6.11"
+VERSION = "0.9.1"
 REPO = "https://github.com/rigosmart/www.rigosmart.com"
 REL = REPO + "/releases/latest"
 DL = REL + "/download/"
@@ -21,7 +21,7 @@ PLAY_TEST = "https://play.google.com/apps/internaltest/4700717307950098555"
 CHANNEL = "https://www.youtube.com/@RIGOSMART"
 LINKEDIN = "https://www.linkedin.com/company/rigosmart/"
 SITE = "https://www.rigosmart.com"   # canonical address (https + www); used for canonical, hreflang, sitemap
-UPDATED = "2026-12-18"               # lastmod date written into sitemap.xml
+UPDATED = "2026-12-26"               # lastmod date written into sitemap.xml
 
 # One description per page (Google shows it under the title in search results).
 DESC = {
@@ -29,8 +29,8 @@ DESC = {
               "tr": "Rigo Smart Console, dijital mikser konsollarını Mac, Windows, iPad ve Android'den yönetir: delay kulesi hizalama, feedback kesme, otomiks, line check ve Smart StageMix."},
  "features": {"en": "Rigo features for live sound: delay tower alignment, automatic feedback notches, gate, compressor and EQ per channel, automix, line check, system health and remote control from a phone.",
               "tr": "Canlı ses için Rigo özellikleri: delay kulesi hizalama, otomatik feedback notch, kanal başına gate, kompresör ve EQ, otomiks, line check, sistem sağlığı ve telefondan uzaktan kontrol."},
- "consoles": {"en": "Mixing consoles supported by Rigo: Behringer X32 and WING, Midas M32, X Air, Yamaha DM7 and CL series, HM Audio DM. See what each console can do in Rigo.",
-              "tr": "Rigo'nun desteklediği mikser konsolları: Behringer X32 ve WING, Midas M32, X Air, Yamaha DM7 ve CL serisi, HM Audio DM. Her konsolda Rigo ile neler yapılabildiğini görün."},
+ "consoles": {"en": "More than 130 mixer models in Rigo: Behringer, Midas, Yamaha, Allen & Heath, DiGiCo, Soundcraft Ui, PreSonus, Mackie, MOTU, RME, RCF, Roland, Lawo, HM Audio and Waves LV1.",
+              "tr": "Rigo'da 130'dan fazla mikser modeli: Behringer, Midas, Yamaha, Allen & Heath, DiGiCo, Soundcraft Ui, PreSonus, Mackie, MOTU, RME, RCF, Roland, Lawo, HM Audio ve Waves LV1."},
  "download": {"en": "Download Rigo Smart Console for macOS and Windows (installer or portable), get the Android app on Google Play, and use iPad or iPhone as a remote screen. PDF manuals included.",
               "tr": "Rigo Smart Console'u macOS ve Windows (kurulum ya da taşınabilir) için indirin, Android uygulamasını Google Play'den alın, iPad veya iPhone'u uzak ekran olarak kullanın. PDF kılavuzlar dahil."},
  "videos":   {"en": "Rigo Smart Console overview videos in English, Turkish and Chinese: smart mixer control, delay alignment and automix for live sound.",
@@ -158,13 +158,30 @@ def phone(img, alt, cap=""):
 
 CONSOLES = [
     # (console, connection, Rigo functions EN, TR)
-    ("Behringer X32 / Midas M32", "Ethernet · OSC", "Mixer, delay alignment, feedback notch, automix, line check, ring-out", "Mikser, delay hizalama, feedback notch, otomiks, line check, ring-out"),
-    ("Behringer WING", "Ethernet · OSC", "Mixer, delay alignment (matrix and main), automix, line check", "Mikser, delay hizalama (matrix ve main), otomiks, line check"),
-    ("Behringer X Air (XR12, XR16, XR18)", "Ethernet / Wi-Fi · OSC", "Mixer, automix, line check", "Mikser, otomiks, line check"),
-    ("Yamaha DM7", "Ethernet", "Mixer, delay alignment (matrix), automix, line check", "Mikser, delay hizalama (matrix), otomiks, line check"),
-    ("Yamaha CL series (CL1, CL3, CL5)", "Ethernet", "Mixer, delay alignment (matrix), automix, line check", "Mikser, delay hizalama (matrix), otomiks, line check"),
-    ("HM Audio DM series", "Ethernet / Wi-Fi", "Mixer, automix, line check", "Mikser, otomiks, line check"),
+    ("Behringer X32 family, Midas M32 family", "Ethernet · OSC", "Mixer, EQ and dynamics, sends, effects, delay, scenes, meters", "Mikser, EQ ve dinamik, send'ler, efektler, delay, sahneler, metreler"),
+    ("Behringer WING, WING Compact, WING Rack", "Ethernet · OSC", "Mixer, EQ and dynamics, sends, effects, delay, meters", "Mikser, EQ ve dinamik, send'ler, efektler, delay, metreler"),
+    ("Behringer X Air, Midas MR", "Ethernet / Wi-Fi · OSC", "Mixer, EQ and dynamics, sends, effects, meters", "Mikser, EQ ve dinamik, send'ler, efektler, metreler"),
+    ("Yamaha CL, QL, TF, DM3, DM7, Rivage PM", "Ethernet", "Mixer, sends, scenes, meters; Rigo asks the desk which other functions it offers", "Mikser, send'ler, sahneler, metreler; Rigo konsola başka hangi işlevleri sunduğunu sorar"),
+    ("Allen & Heath dLive, Avantis, SQ, Qu, GLD *, CQ *, iLive *", "Ethernet", "Mixer, sends and the functions the maker opens to the network", "Mikser, send'ler ve üreticinin ağa açtığı işlevler"),
+    ("Allen & Heath AHM-16, AHM-32, AHM-64 *", "Ethernet", "Levels, mutes, zone sends, preamps, presets; no meters", "Seviyeler, mute, zone send'leri, preamp, preset; metre yok"),
+    ("DiGiCo SD, Quantum and S series", "Ethernet · OSC", "Mixer, sends and snapshots; no meters", "Mikser, send'ler ve snapshot; metre yok"),
+    ("Soundcraft Ui12, Ui16, Ui24R", "Ethernet / Wi-Fi", "Mixer, EQ and dynamics, sends, effects, meters", "Mikser, EQ ve dinamik, send'ler, efektler, metreler"),
+    ("PreSonus StudioLive III *", "Ethernet", "Mixer, EQ and dynamics, sends", "Mikser, EQ ve dinamik, send'ler"),
+    ("Mackie DL16S, DL32S, DL32R *", "Ethernet / Wi-Fi", "Channels and sends; output faders are read only", "Kanallar ve send'ler; çıkış faderleri yalnızca okunur"),
+    ("MOTU AVB interfaces (14 models) *", "Ethernet", "Mixer, EQ and dynamics, sends; no meters", "Mikser, EQ ve dinamik, send'ler; metre yok"),
+    ("RME with TotalMix FX 2.1 or later *", "Network · Global OSC", "Mixer, sends, meters", "Mikser, send'ler, metreler"),
+    ("RCF M 18, M 20X *", "Wi-Fi / Ethernet", "Mixer, EQ and dynamics, sends, meters", "Mikser, EQ ve dinamik, send'ler, metreler"),
+    ("Roland M-5000, M-200i and M series *", "Ethernet / RS-232C", "Functions in the maker's document", "Üreticinin belgesindeki işlevler"),
+    ("Lawo mc² series *", "Ethernet · Ember+", "Mixer functions the desk publishes", "Konsolun yayımladığı mikser işlevleri"),
+    ("HM Audio DM16, DM32, DM64 Pro", "Ethernet / Wi-Fi", "Faders, mutes, solo and meters; other functions are taught on your desk", "Fader, mute, solo ve metreler; diğer işlevler sizin masanızda öğretilir"),
+    ("Waves LV1, SuperRack", "Ethernet", "LV1: mixer and sends. SuperRack: navigation and snapshots", "LV1: mikser ve send'ler. SuperRack: gezinme ve snapshot"),
+    ("Smart Console", "Ethernet / Wi-Fi", "Searches the network and connects to the desk it recognises", "Ağı tarar ve tanıdığı masaya bağlanır"),
 ]
+
+def tr_names(c):
+    for a, b in [('X32 family', 'X32 ailesi'), ('M32 family', 'M32 ailesi'), ('AVB interfaces (14 models)', 'AVB ses kartları (14 model)'), ('RME with TotalMix FX 2.1 or later', 'RME, TotalMix FX 2.1 ve üstü ile'), ('Quantum and S series', 'Quantum ve S serisi'), ('M-200i and M series', 'M-200i ve M serisi')]:
+        c = c.replace(a, b)
+    return c
 
 T = {
  "en": {"title": "Rigo Smart Console · Live sound console control",
@@ -225,34 +242,38 @@ FEATURES = [
 ]
 
 MORE = {
-  "en": [("Monitor ring-out", "Raises a wedge bus step by step, finds each feedback frequency, writes a notch and leaves a safety margin."),
+  "en": [("Monitor mix on the phone", "A musician scans a QR code and sets only their own mix: channels, own level, reverb and delay. The drums are one group fader. The engineer can lock it."),
+         ("Sends as faders", "Every send of a channel is a fader and shows the value the desk really took."),
+         ("Monitor ring-out", "Raises a wedge bus step by step, finds each feedback frequency, writes a notch and leaves a safety margin."),
          ("Measurement", "System and wireless latency calibration, distance reference and auto measure for every output."),
          ("DAW multitrack", "Names and arms DAW tracks from the console channel names; record, play and stop from Rigo."),
          ("Show, rider and patch", "Save the console and input list as a show, compare before loading, keep rider and patch together."),
          ("I/O patch and setup", "Inputs, outputs and console settings in one place."),
          ("Undo and history", "Every change Rigo makes can be stepped back."),
-         ("Demo consoles", "Learn Rigo with simulated X32, XR18 and WING desks, no hardware needed."),
-         ("Four languages", "Manuals in English, Turkish, Spanish and Chinese.")],
-  "tr": [("Monitör ring-out", "Wedge bus'ı adım adım yükseltir, her feedback frekansını bulur, notch yazar ve güvenlik payı bırakır."),
+         ("Demo consoles", "Learn Rigo with a simulated desk for every console family, no hardware needed."),
+         ("Ten languages", "The app speaks ten languages. Manuals in English, Turkish, Spanish and Chinese.")],
+  "tr": [("Telefonda monitör miks", "Müzisyen kare kodu okutur ve yalnızca kendi miksini ayarlar: kanallar, kendi sesi, reverb ve delay. Davul tek grup faderdir. Mühendis kilitleyebilir."),
+         ("Fader olarak send'ler", "Bir kanalın bütün send'leri faderdir ve masanın gerçekten aldığı değeri gösterir."),
+         ("Monitör ring-out", "Wedge bus'ı adım adım yükseltir, her feedback frekansını bulur, notch yazar ve güvenlik payı bırakır."),
          ("Ölçüm", "Sistem ve kablosuz gecikme kalibrasyonu, mesafe referansı ve her çıkış için otomatik ölçüm."),
          ("DAW çok kanallı kayıt", "DAW kanallarını konsol kanal adlarıyla adlandırır ve kayda hazırlar; kayıt, çalma ve durdurma Rigo'dan."),
          ("Şov, rider ve patch", "Konsolu ve input listesini şov olarak kaydedin, yüklemeden önce farkı görün, rider ve patch'i birlikte tutun."),
          ("I/O patch ve kurulum", "Girişler, çıkışlar ve konsol ayarları tek yerde."),
          ("Geri al ve geçmiş", "Rigo'nun yaptığı her değişiklik geri alınabilir."),
-         ("Demo konsollar", "Rigo'yu simüle X32, XR18 ve WING masalarıyla öğrenin; donanım gerekmez."),
-         ("Dört dil", "İngilizce, Türkçe, İspanyolca ve Çince kılavuzlar.")],
+         ("Demo konsollar", "Rigo'yu her konsol ailesinin simüle masasıyla öğrenin; donanım gerekmez."),
+         ("On dil", "Uygulama on dilde çalışır. Kılavuzlar İngilizce, Türkçe, İspanyolca ve Çince.")],
 }
 
-STATS = {"en": [("3+", "consoles at once"), ("8", "smart tools"), ("4", "platforms"), ("4", "manual languages")],
-         "tr": [("3+", "aynı anda konsol"), ("8", "akıllı araç"), ("4", "platform"), ("4", "kılavuz dili")]}
+STATS = {"en": [("3+", "consoles at once"), ("130+", "mixer models"), ("4", "platforms"), ("10", "app languages")],
+         "tr": [("3+", "aynı anda konsol"), ("130+", "mikser modeli"), ("4", "platform"), ("10", "uygulama dili")]}
 
 DOWNLOADS = [
   # key, file, size, EN name, EN note, TR name, TR note
-  ("mac", "Rigo.zip", "2.0 MB", "macOS", "Unzip, drag Rigo to Applications and open it. If macOS blocks the first start, follow the macOS note below.",
+  ("mac", "Rigo.zip", "2.5 MB", "macOS", "Unzip, drag Rigo to Applications and open it. If macOS blocks the first start, follow the macOS note below.",
    "macOS", "Zip'i açın, Rigo'yu Uygulamalar'a sürükleyip açın. macOS ilk açılışı engellerse aşağıdaki macOS notunu izleyin."),
-  ("win", "Rigo-Setup.exe", "38.2 MB", "Windows installer", "Double-click and Rigo opens when setup is done. Everything it needs is included.",
+  ("win", "Rigo-Setup.exe", "38.8 MB", "Windows installer", "Double-click and Rigo opens when setup is done. Everything it needs is included.",
    "Windows kurulum", "Çift tıklayın; kurulum bitince Rigo açılır. Gereken her şey içindedir."),
-  ("winp", "Rigo-Portable.zip", "38.1 MB", "Windows portable", "No installation and no admin rights. Unzip and start Rigo.exe.",
+  ("winp", "Rigo-Portable.zip", "38.7 MB", "Windows portable", "No installation and no admin rights. Unzip and start Rigo.exe.",
    "Windows taşınabilir", "Kurulum ve yönetici hakkı gerekmez. Zip'i açıp Rigo.exe'yi çalıştırın."),
   ("apk", "Google Play", "", "Android app", "Remote screen for your phone or tablet. Join the Google Play test, install Rigo and enter the address Rigo shows.",
    "Android uygulaması", "Telefon veya tablet için uzaktan ekran. Google Play testine katılın, Rigo'yu kurun ve Rigo'nun gösterdiği adresi girin."),
@@ -276,13 +297,13 @@ TECH = {"en": [("Host computer", "macOS and Windows 64-bit"),
                ("Remote control", "iPad, iPhone and Android on the same Wi-Fi as the host; Android app or browser"),
                ("Console connection", "Ethernet or Wi-Fi access point; OSC over UDP where the console uses it"),
                ("Measurement input", "Built-in microphone or a USB audio interface on the host"),
-               ("Write mode", "Changes reach the console only while Write is on"),
+               ("Write mode", "Changes reach the console only while Write is on. Exception: musicians can set their own monitor mix unless you lock it"),
                ("Manuals", "PDF in English, Turkish, Spanish and Chinese")],
         "tr": [("Ana bilgisayar", "macOS ve Windows 64 bit"),
                ("Uzaktan kontrol", "Ana bilgisayarla aynı Wi-Fi'daki iPad, iPhone ve Android; Android uygulaması veya tarayıcı"),
                ("Konsol bağlantısı", "Ethernet veya Wi-Fi erişim noktası; konsol kullanıyorsa UDP üzerinden OSC"),
                ("Ölçüm girişi", "Dahili mikrofon veya ana bilgisayardaki USB ses kartı"),
-               ("Write modu", "Değişiklikler yalnızca Write açıkken konsola gider"),
+               ("Write modu", "Değişiklikler yalnızca Write açıkken konsola gider. İstisna: siz kilitlemedikçe müzisyen kendi monitör miksini ayarlayabilir"),
                ("Kılavuzlar", "İngilizce, Türkçe, İspanyolca ve Çince PDF")]}
 
 def tech(L):
@@ -352,21 +373,23 @@ def home(L):
 </div></section>
 """
 
-PRIVACY_DATE = {"en": "15 December 2026", "tr": "15 Aralık 2026"}
+PRIVACY_DATE = {"en": "26 December 2026", "tr": "26 Aralık 2026"}
 PRIVACY = {
 "en": [
  ("Summary", "<p>Rigo Smart Console (\"Rigo\") is live-sound software for macOS, Windows and Android. It works on your own device and your own local network. Rigo has no user accounts and contains no analytics tools. The free Android version shows ads from Google AdMob; buying Rigo Pro removes them. We do not collect or sell your personal data ourselves.</p>"),
  ("What Rigo does on your device", "<ul>"
   "<li><b>Console connection.</b> Rigo finds and controls mixing consoles on your local network (Ethernet or Wi-Fi). Commands and meter data travel only between your device and your console. They are not sent to us.</li>"
   "<li><b>Microphone.</b> Rigo uses the microphone only when you start a feature that listens to the room, such as feedback detection or measurement. The audio is analysed on your device in real time. Rigo does not record or store it and does not send it anywhere.</li>"
+  "<li><b>Camera.</b> Rigo uses the camera only when you tap the camera button, to read the QR code of a monitor mix or of Rigo on a computer. The picture is read on your device; Rigo does not save it or send it anywhere.</li>"
   "<li><b>Remote control on your Wi-Fi.</b> If you turn on remote access, a phone or tablet on the same Wi-Fi can open Rigo with a PIN. This connection stays inside your local network.</li>"
   "<li><b>Saved data.</b> Shows, settings, the PIN, an optional licence key and a log file are stored only on your device. Uninstalling Rigo removes them from Android.</li>"
   "<li><b>Support report.</b> Rigo can create a support report (app version, device type, licence status and recent log lines) only when you ask for it. It stays on your device unless you choose to send it to us.</li>"
-  "<li><b>Licence check.</b> Licence keys are checked offline on your device. No licence data is sent to our servers.</li><li><b>Purchases on Android.</b> Rigo Pro is bought through Google Play Billing. Google handles the payment; we receive only confirmation that the purchase is valid, not your payment details.</li><li><b>Ads on Android.</b> The free Android version shows banner ads from Google AdMob. To show and measure ads, Google may collect your device's advertising ID, approximate location from your IP address, and device and app interaction data, as described in Google's privacy policy (policies.google.com/privacy). You can reset or delete your advertising ID in your Android settings. Ads are turned off once Rigo Pro is purchased.</li>"
+  "<li><b>Licence check.</b> A purchased licence key is checked over the internet with our store provider, Polar (polar.sh): the key, the name of your computer and its operating system are sent. Rigo repeats the check about once a day and keeps working offline for up to 30 days. Older RIGO keys are checked only on your device.</li><li><b>Updates on macOS and Windows.</b> Rigo asks GitHub regularly whether a new version exists and downloads it from there. The request contains no information about you; GitHub sees your IP address.</li><li><b>Purchases on Android.</b> Rigo Pro is bought through Google Play Billing. Google handles the payment; we receive only confirmation that the purchase is valid, not your payment details.</li><li><b>Ads on Android.</b> The free Android version shows banner ads from Google AdMob. To show and measure ads, Google may collect your device's advertising ID, approximate location from your IP address, and device and app interaction data, as described in Google's privacy policy (policies.google.com/privacy). You can reset or delete your advertising ID in your Android settings. Ads are turned off once Rigo Pro is purchased.</li>"
   "</ul>"),
  ("Android permissions", "<ul>"
   "<li><b>Network and Wi-Fi</b>: to find and control consoles on your local network and to stay connected to a console's own Wi-Fi.</li>"
   "<li><b>Microphone</b>: for the listening features above. You can deny it; console control still works.</li>"
+  "<li><b>Camera</b>: only to read QR codes. You can deny it and type the address instead.</li>"
   "<li><b>Notifications and foreground service</b>: to show that Rigo is running and keep the console connection open while the screen is off.</li><li><b>Advertising ID</b>: used by Google AdMob in the free version to show ads.</li>"
   "</ul>"),
  ("Information you send us", "<p>If you contact us (for example by email to support@rigosmart.com) we receive what you choose to send, such as your message, your email address or a support report. We use it only to answer you and to fix problems, and we do not share it with anyone else.</p>"),
@@ -380,14 +403,16 @@ PRIVACY = {
  ("Rigo cihazınızda ne yapar", "<ul>"
   "<li><b>Konsol bağlantısı.</b> Rigo yerel ağınızdaki (Ethernet veya Wi-Fi) mikser konsollarını bulur ve yönetir. Komutlar ve metre verileri yalnızca cihazınız ile konsolunuz arasında gider. Bize gönderilmez.</li>"
   "<li><b>Mikrofon.</b> Rigo mikrofonu yalnızca salonu dinleyen bir özelliği (feedback tespiti veya ölçüm gibi) siz başlattığınızda kullanır. Ses cihazınızda anlık olarak analiz edilir. Rigo sesi kaydetmez, saklamaz ve hiçbir yere göndermez.</li>"
+  "<li><b>Kamera.</b> Rigo kamerayı yalnızca kamera düğmesine dokunduğunuzda, bir monitör miksinin veya bilgisayardaki Rigo'nun kare kodunu okumak için kullanır. Görüntü cihazınızda okunur; Rigo onu kaydetmez ve hiçbir yere göndermez.</li>"
   "<li><b>Wi-Fi üzerinden uzaktan kontrol.</b> Uzaktan erişimi açarsanız aynı Wi-Fi'daki bir telefon veya tablet Rigo'yu PIN ile açabilir. Bu bağlantı yerel ağınızın içinde kalır.</li>"
   "<li><b>Kaydedilen veriler.</b> Şovlar, ayarlar, PIN, isteğe bağlı lisans anahtarı ve kayıt (log) dosyası yalnızca cihazınızda saklanır. Android'de Rigo'yu kaldırdığınızda silinir.</li>"
   "<li><b>Destek raporu.</b> Rigo, yalnızca siz istediğinizde bir destek raporu (uygulama sürümü, cihaz türü, lisans durumu ve son log satırları) oluşturur. Siz bize göndermediğiniz sürece cihazınızda kalır.</li>"
-  "<li><b>Lisans kontrolü.</b> Lisans anahtarları cihazınızda çevrimdışı kontrol edilir. Hiçbir lisans verisi sunucularımıza gönderilmez.</li><li><b>Android'de satın alma.</b> Rigo Pro, Google Play Faturalandırma ile satın alınır. Ödemeyi Google yapar; biz yalnızca satın almanın geçerli olduğu bilgisini alırız, ödeme bilgilerinizi almayız.</li><li><b>Android'de reklamlar.</b> Ücretsiz Android sürümü Google AdMob banner reklamları gösterir. Reklam göstermek ve ölçmek için Google, cihazınızın reklam kimliğini, IP adresinizden yaklaşık konumunuzu ve cihaz ile uygulama etkileşim verilerini Google'ın gizlilik politikasında (policies.google.com/privacy) anlatıldığı şekilde toplayabilir. Reklam kimliğinizi Android ayarlarından sıfırlayabilir veya silebilirsiniz. Rigo Pro satın alındığında reklamlar kapanır.</li>"
+  "<li><b>Lisans kontrolü.</b> Satın alınan lisans anahtarı, mağaza sağlayıcımız Polar (polar.sh) üzerinden internetle kontrol edilir: anahtar, bilgisayarınızın adı ve işletim sistemi gönderilir. Rigo kontrolü yaklaşık günde bir yineler ve internetsiz 30 güne kadar çalışır. Eski RIGO anahtarları yalnızca cihazınızda kontrol edilir.</li><li><b>macOS ve Windows'ta güncelleme.</b> Rigo yeni sürüm olup olmadığını düzenli olarak GitHub'a sorar ve yeni sürümü oradan indirir. İstekte sizinle ilgili bilgi yoktur; GitHub IP adresinizi görür.</li><li><b>Android'de satın alma.</b> Rigo Pro, Google Play Faturalandırma ile satın alınır. Ödemeyi Google yapar; biz yalnızca satın almanın geçerli olduğu bilgisini alırız, ödeme bilgilerinizi almayız.</li><li><b>Android'de reklamlar.</b> Ücretsiz Android sürümü Google AdMob banner reklamları gösterir. Reklam göstermek ve ölçmek için Google, cihazınızın reklam kimliğini, IP adresinizden yaklaşık konumunuzu ve cihaz ile uygulama etkileşim verilerini Google'ın gizlilik politikasında (policies.google.com/privacy) anlatıldığı şekilde toplayabilir. Reklam kimliğinizi Android ayarlarından sıfırlayabilir veya silebilirsiniz. Rigo Pro satın alındığında reklamlar kapanır.</li>"
   "</ul>"),
  ("Android izinleri", "<ul>"
   "<li><b>Ağ ve Wi-Fi</b>: yerel ağınızdaki konsolları bulmak, yönetmek ve konsolun kendi Wi-Fi'ına bağlı kalmak için.</li>"
   "<li><b>Mikrofon</b>: yukarıdaki dinleme özellikleri için. İzni vermeyebilirsiniz; konsol kontrolü yine çalışır.</li>"
+  "<li><b>Kamera</b>: yalnızca kare kod okumak için. İzni vermeyip adresi elle yazabilirsiniz.</li>"
   "<li><b>Bildirimler ve ön plan hizmeti</b>: Rigo'nun çalıştığını göstermek ve ekran kapalıyken konsol bağlantısını açık tutmak için.</li><li><b>Reklam kimliği</b>: ücretsiz sürümde Google AdMob'un reklam göstermesi için kullanılır.</li>"
   "</ul>"),
  ("Bize gönderdiğiniz bilgiler", "<p>Bizimle iletişime geçerseniz (örneğin support@rigosmart.com adresine e-posta ile) göndermeyi seçtiğiniz bilgileri, yani mesajınızı, e-posta adresinizi veya destek raporunu alırız. Bunları yalnızca size yanıt vermek ve sorunları düzeltmek için kullanır, kimseyle paylaşmayız.</p>"),
@@ -437,7 +462,7 @@ def pages(L):
     head = ("<tr><th>Console</th><th>Connection</th><th>Rigo functions</th></tr>" if en
             else "<tr><th>Konsol</th><th>Bağlantı</th><th>Rigo işlevleri</th></tr>")
     loc = (lambda c: c) if en else (lambda c: c.replace(" series", " serisi"))
-    rows = "".join(f"<tr><td><b>{loc(c)}</b></td><td>{conn}</td><td>{fe if en else ft}</td></tr>" for c, conn, fe, ft in CONSOLES)
+    rows = "".join(f"<tr><td><b>{loc(c if en else tr_names(c))}</b></td><td>{conn}</td><td>{fe if en else ft}</td></tr>" for c, conn, fe, ft in CONSOLES)
     P["consoles"] = ("Consoles · Rigo" if en else "Konsollar · Rigo", f"""
 <section class="intro"><div class="wrap">
   <p class="kicker">{'Consoles' if en else 'Konsollar'}</p>
@@ -446,7 +471,7 @@ def pages(L):
 </div></section>
 <section class="sec" style="padding-top:0"><div class="wrap">
   <div class="tscroll"><table>{head}{rows}</table></div>
-  <p class="small" style="margin-top:16px">{'Available functions can differ by console model and firmware.' if en else 'Kullanılabilen işlevler konsol modeline ve firmware sürümüne göre değişebilir.'}</p>
+  <p class="small" style="margin-top:16px">{'Available functions can differ by console model and firmware. New controls are tested with simulated desks first; models marked * have not been tried on the real device yet. Check names, faders and meters on a muted system before a show.' if en else 'Kullanılabilen işlevler konsol modeline ve firmware sürümüne göre değişebilir. Yeni kontroller önce simüle masalarla denenir; * işaretli modeller gerçek cihazda henüz denenmedi. Konserden önce isimleri, faderleri ve metreleri sesi kapalı bir sistemde kontrol edin.'}</p>
 </div></section>""")
 
     steps = ([("Download", "Pick your platform below."), ("Install", "macOS: drag to Applications. Windows: run the installer."),
@@ -502,11 +527,11 @@ def pages(L):
 </div></section>
 <section class="sec" style="padding-top:0"><div class="wrap narrow">{body}</div></section>""")
 
-    faq = ([("Which consoles does Rigo work with?", 'Behringer X32, WING and X Air, Midas M32, Yamaha DM7 and CL, and HM Audio DM. See the <a href="consoles.html">console list</a>.'),
+    faq = ([("Which consoles does Rigo work with?", 'More than 130 models from Behringer, Midas, Yamaha, Allen &amp; Heath, DiGiCo, Soundcraft Ui, PreSonus, Mackie, MOTU, RME, RCF and others. Some are not yet tried on the real device. See the <a href="consoles.html">console list</a>.'),
             ("Does Rigo replace the console?", "No. The console keeps running the audio; Rigo is a second, smarter control surface that sends changes over the network."),
             ("Do I need the internet at a show?", "No. Rigo, the console and your phone only need the same local network."),
             ("Can I try Rigo without a console?", "Yes. Press + and choose Demo consoles to work with simulated desks.")] if en else
-           [("Rigo hangi konsollarla çalışır?", 'Behringer X32, WING ve X Air, Midas M32, Yamaha DM7 ve CL, HM Audio DM. <a href="consoles.html">Konsol listesine</a> bakın.'),
+           [("Rigo hangi konsollarla çalışır?", 'Behringer, Midas, Yamaha, Allen &amp; Heath, DiGiCo, Soundcraft Ui, PreSonus, Mackie, MOTU, RME, RCF ve diğerlerinden 130\'dan fazla model. Bir kısmı gerçek cihazda henüz denenmedi. <a href="consoles.html">Konsol listesine</a> bakın.'),
             ("Rigo konsolun yerini alır mı?", "Hayır. Ses işlemeyi konsol yapar; Rigo değişiklikleri ağ üzerinden gönderen ikinci, akıllı bir kontrol yüzeyidir."),
             ("Şovda internet gerekir mi?", "Hayır. Rigo, konsol ve telefonunuzun aynı yerel ağda olması yeterli."),
             ("Konsol olmadan deneyebilir miyim?", "Evet. + düğmesine basıp Demo consoles'u seçin; simüle masalarla çalışın.")])
