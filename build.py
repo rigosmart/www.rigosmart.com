@@ -25,14 +25,14 @@ UPDATED = "2026-12-27"               # lastmod date written into sitemap.xml
 
 # One description per page (Google shows it under the title in search results).
 DESC = {
- "index":    {"en": "Rigo Smart Console controls digital mixing consoles from Mac, Windows, iPad and Android: delay tower alignment, feedback suppression, automix, line check and Smart StageMix.",
-              "tr": "Rigo Smart Console, dijital mikser konsollarını Mac, Windows, iPad ve Android'den yönetir: delay kulesi hizalama, feedback kesme, otomiks, line check ve Smart StageMix."},
+ "index":    {"en": "Rigo Smart Console controls digital mixing consoles from Mac, Windows, iPhone, iPad and Android: delay tower alignment, feedback suppression, automix, line check and Smart StageMix.",
+              "tr": "Rigo Smart Console, dijital mikser konsollarını Mac, Windows, iPhone, iPad ve Android'den yönetir: delay kulesi hizalama, feedback kesme, otomiks, line check ve Smart StageMix."},
  "features": {"en": "Rigo features for live sound: delay tower alignment, automatic feedback notches, gate, compressor and EQ per channel, automix, line check, system health and remote control from a phone.",
               "tr": "Canlı ses için Rigo özellikleri: delay kulesi hizalama, otomatik feedback notch, kanal başına gate, kompresör ve EQ, otomiks, line check, sistem sağlığı ve telefondan uzaktan kontrol."},
  "consoles": {"en": "More than 150 mixer models in Rigo: Behringer, Midas, Yamaha, Allen & Heath, DiGiCo, Soundcraft Ui, PreSonus, Mackie, MOTU, RME, RCF, Roland, Lawo, HM Audio and Waves LV1.",
               "tr": "Rigo'da 150'den fazla mikser modeli: Behringer, Midas, Yamaha, Allen & Heath, DiGiCo, Soundcraft Ui, PreSonus, Mackie, MOTU, RME, RCF, Roland, Lawo, HM Audio ve Waves LV1."},
- "download": {"en": "Download Rigo Smart Console for macOS and Windows (installer or portable), get the Android app on Google Play, and use iPad or iPhone as a remote screen. PDF manuals included.",
-              "tr": "Rigo Smart Console'u macOS ve Windows (kurulum ya da taşınabilir) için indirin, Android uygulamasını Google Play'den alın, iPad veya iPhone'u uzak ekran olarak kullanın. PDF kılavuzlar dahil."},
+ "download": {"en": "Download Rigo Smart Console for macOS and Windows (installer or portable), get the Android app on Google Play, and Rigo for iPhone, iPad and Mac from the App Store. PDF manuals included.",
+              "tr": "Rigo Smart Console'u macOS ve Windows (kurulum ya da taşınabilir) için indirin, Android uygulamasını Google Play'den, iPhone, iPad ve Mac sürümünü App Store'dan alın. PDF kılavuzlar dahil."},
  "videos":   {"en": "Rigo Smart Console overview videos in English, Turkish and Chinese: smart mixer control, delay alignment and automix for live sound.",
               "tr": "İngilizce, Türkçe ve Çince Rigo Smart Console tanıtım videoları: canlı ses için akıllı mikser kontrolü, delay hizalama ve otomiks."},
  "manual":   {"en": "Rigo user manual: connect a digital console, align delay towers, suppress feedback, run automix and line check, and control the mix from a phone or tablet.",
@@ -140,7 +140,7 @@ def png_size(path):
 # Screenshots sit next to the pages (flat, like every other file): ui-NAME-8k.png (desktop, 7680 x 4800) or NAME-3x.png (phone, native 3x), plus NAME-<width>.webp copies for the page.
 IMGDIR = ROOT
 def original(name):
-    for suf in ("-8k.png", "-3x.png", "-4x.png"):
+    for suf in ("-8k.png", "-3x.png", "-4x.png", "-2x.png"):
         if os.path.exists(os.path.join(IMGDIR, "ui-" + name + suf)):
             return "ui-" + name + suf
     raise FileNotFoundError(name)
@@ -209,23 +209,23 @@ def tr_names(c):
 
 T = {
  "en": {"title": "Rigo Smart Console · Live sound console control",
-        "desc": "Rigo Smart Console controls digital mixing consoles from Mac, Windows, iPad and Android: delay tower alignment, feedback suppression, automix, line check and Smart StageMix.",
+        "desc": "Rigo Smart Console controls digital mixing consoles from Mac, Windows, iPhone, iPad and Android: delay tower alignment, feedback suppression, automix, line check and Smart StageMix.",
         "foot_dev": f"Developed by {DEV}."},
  "tr": {"title": "Rigo Smart Console · Canlı ses konsol kontrolü",
-        "desc": "Rigo Smart Console, dijital mikser konsollarını Mac, Windows, iPad ve Android'den yönetir: delay kulesi hizalama, feedback kesme, otomiks, line check ve Smart StageMix.",
+        "desc": "Rigo Smart Console, dijital mikser konsollarını Mac, Windows, iPhone, iPad ve Android'den yönetir: delay kulesi hizalama, feedback kesme, otomiks, line check ve Smart StageMix.",
         "foot_dev": f"Geliştiren: {DEV}."},
 }
 
 DOWNLOADS = [
   # key, file, size, EN name, EN note, TR name, TR note
-  ("mac", "Rigo.zip", "5.7 MB", "macOS", "Unzip, drag Rigo to Applications and open it. If macOS blocks the first start, follow the macOS note below.",
-   "macOS", "Zip'i açın, Rigo'yu Uygulamalar'a sürükleyip açın. macOS ilk açılışı engellerse aşağıdaki macOS notunu izleyin."),
+  ("mac", "Rigo.zip", "5.7 MB", "macOS", "Unzip, drag Rigo to Applications and open it. Rigo is signed and checked by Apple.",
+   "macOS", "Zip'i açın, Rigo'yu Uygulamalar'a sürükleyip açın. Rigo, Apple tarafından imzalı ve denetlenmiştir."),
   ("win", "Rigo-Setup.exe", "38.8 MB", "Windows installer", "Double-click and Rigo opens when setup is done. Everything it needs is included.",
    "Windows kurulum", "Çift tıklayın; kurulum bitince Rigo açılır. Gereken her şey içindedir."),
   ("winp", "Rigo-Portable.zip", "38.7 MB", "Windows portable", "No installation and no admin rights. Unzip and start Rigo.exe.",
    "Windows taşınabilir", "Kurulum ve yönetici hakkı gerekmez. Zip'i açıp Rigo.exe'yi çalıştırın."),
-  ("apk", "Google Play", "", "Android app", "Remote screen for your phone or tablet. Join the Google Play test, install Rigo and enter the address Rigo shows.",
-   "Android uygulaması", "Telefon veya tablet için uzaktan ekran. Google Play testine katılın, Rigo'yu kurun ve Rigo'nun gösterdiği adresi girin."),
+  ("apk", "Google Play", "", "Android app", "For Android phones and tablets. Join the Google Play test and install Rigo. Enter the address Rigo shows on a computer to open that Rigo too.",
+   "Android uygulaması", "Android telefon ve tabletler için. Google Play testine katılın ve Rigo'yu kurun. Bilgisayardaki Rigo'nun gösterdiği adresi girerek onu da açabilirsiniz."),
 ]
 
 def download_cards(L):
@@ -237,21 +237,37 @@ def download_cards(L):
         label = ("Get it on Google Play" if en else "Google Play'den al") if key == "apk" else ("Download" if en else "İndir")
         out.append(f'<div class="dl"><p class="kicker">{name}</p><h3>{f}</h3><p>{note}</p>'
                    f'<p class="dlrow"><a class="btn" href="{href}">{label}</a><span class="small">{size}</span></p></div>')
-    ios = ('<div class="dl"><p class="kicker">iPad · iPhone</p><h3>' + ('No installation' if en else 'Kurulum gerekmez') + '</h3><p>' +
-           ('Press iPad · Android in Rigo, scan the QR code on the same Wi-Fi, then Share, Add to Home Screen.' if en else
-            "Rigo'da iPad · Android'e basın, aynı Wi-Fi'da QR kodu okutun, sonra Paylaş, Ana Ekrana Ekle.") + '</p></div>')
-    return '<div class="dlgrid">' + "".join(out) + ios + "</div>"
+    ios = ('<div class="dl"><p class="kicker">iPhone · iPad · Mac</p><h3>App Store</h3><p>' +
+           ('Rigo as an app for iPhone, iPad and Mac. It controls the console straight from the device, with Apple In-App Purchase for the paid consoles. Submitted to Apple and in review; the link appears here once Apple approves it.' if en else
+            "iPhone, iPad ve Mac için uygulama olarak Rigo. Konsolu doğrudan cihazdan yönetir; ücretli konsollar Apple Uygulama İçi Satın Alma ile alınır. Apple'a gönderildi ve incelemede; Apple onaylayınca bağlantı burada olacak.") +
+           '</p><p class="dlrow"><span class="btn ghost soon">' + ('Coming soon' if en else 'Yakında') + '</span></p></div>')
+    web = ('<div class="dl"><p class="kicker">' + ('Any phone or tablet' if en else 'Her telefon ve tablet') + '</p><h3>' + ('Browser' if en else 'Tarayıcı') + '</h3><p>' +
+           ('No installation. Press iPad · Android in Rigo on the computer and scan the QR code on the same Wi-Fi. The whole of Rigo opens in the browser, protected by a PIN. On iPhone and iPad: Share, Add to Home Screen.' if en else
+            "Kurulum yok. Bilgisayardaki Rigo'da iPad · Android'e basın ve aynı Wi-Fi'da QR kodu okutun. PIN korumalı tüm Rigo tarayıcıda açılır. iPhone ve iPad'de: Paylaş, Ana Ekrana Ekle.") + '</p></div>')
+    return '<div class="dlgrid">' + "".join(out) + ios + web + "</div>"
 
-TECH = {"en": [("Host computer", "macOS and Windows 64-bit"),
-               ("Remote control", "iPad, iPhone and Android on the same Wi-Fi as the host; Android app or browser"),
+BUY = {"en": [("Free in every edition", "Behringer X32, X Air and WING, Midas M32 and MR, with every Rigo tool."),
+              ("Mac and Windows download", "Open the other console families with a Rigo Pro licence key: in Rigo press i, then Buy."),
+              ("Android", "Rigo Pro is bought in the app through Google Play."),
+              ("App Store", "On iPhone, iPad and Mac buy console families one by one, or open all of them with a monthly or yearly subscription, through Apple.")],
+       "tr": [("Her sürümde ücretsiz", "Behringer X32, X Air ve WING, Midas M32 ve MR, Rigo'nun tüm araçlarıyla."),
+              ("Mac ve Windows indirmesi", "Diğer konsol ailelerini Rigo Pro lisans anahtarıyla açın: Rigo'da i, sonra Buy."),
+              ("Android", "Rigo Pro uygulama içinde Google Play üzerinden alınır."),
+              ("App Store", "iPhone, iPad ve Mac'te konsol ailelerini tek tek alın ya da aylık veya yıllık abonelikle hepsini açın; ödeme Apple üzerinden.")]}
+
+def buy(L):
+    return '<div class="grid4">' + "".join(f'<div class="card"><h3>{h}</h3><p>{t}</p></div>' for h, t in BUY[L]) + "</div>"
+
+TECH = {"en": [("Runs on", "macOS and Windows 64-bit (download); iPhone, iPad and Mac (App Store, in review); Android phones and tablets (Google Play test)"),
+               ("Remote control", "Any phone or tablet on the same Wi-Fi opens Rigo from a computer in the browser, with a PIN; musicians open their own monitor mix by QR code"),
                ("Console connection", "Ethernet or Wi-Fi access point; OSC over UDP where the console uses it"),
-               ("Measurement input", "Built-in microphone or a USB audio interface on the host"),
+               ("Measurement input", "Built-in microphone of the device or a USB audio interface"),
                ("Write mode", "Changes reach the console only while Write is on. Exception: musicians can set their own monitor mix unless you lock it"),
                ("Manuals", "PDF in English, Turkish, Spanish and Chinese")],
-        "tr": [("Ana bilgisayar", "macOS ve Windows 64 bit"),
-               ("Uzaktan kontrol", "Ana bilgisayarla aynı Wi-Fi'daki iPad, iPhone ve Android; Android uygulaması veya tarayıcı"),
+        "tr": [("Çalıştığı yerler", "macOS ve Windows 64 bit (indirme); iPhone, iPad ve Mac (App Store, incelemede); Android telefon ve tabletler (Google Play testi)"),
+               ("Uzaktan kontrol", "Aynı Wi-Fi'daki her telefon ve tablet, bilgisayardaki Rigo'yu PIN ile tarayıcıda açar; müzisyenler kendi monitör miksini QR kodla açar"),
                ("Konsol bağlantısı", "Ethernet veya Wi-Fi erişim noktası; konsol kullanıyorsa UDP üzerinden OSC"),
-               ("Ölçüm girişi", "Dahili mikrofon veya ana bilgisayardaki USB ses kartı"),
+               ("Ölçüm girişi", "Cihazın dahili mikrofonu veya USB ses kartı"),
                ("Write modu", "Değişiklikler yalnızca Write açıkken konsola gider. İstisna: siz kilitlemedikçe müzisyen kendi monitör miksini ayarlayabilir"),
                ("Kılavuzlar", "İngilizce, Türkçe, İspanyolca ve Çince PDF")]}
 
@@ -355,6 +371,13 @@ CHAPTERS = [
     "Grup send",
     "İstediğiniz kanalları seçin ve tek hamlede bir bus'a gönderin: pre ya da post fader, açık ya da kapalı, belirlediğiniz seviyede. İkinci bir wedge aynı başlangıcı istediğinde bütün bir miksi başka bus'a kopyalayın.",
     ["Birçok kanal tek bus'a", "Pre ya da post, açık ya da kapalı", "Miks kopyalama"]),
+   ("console-groups", "Rigo console groups with channels of several consoles on one fader",
+    "Console groups",
+    "Put channels of several consoles on one fader, an X32 next to a WING or a Yamaha. The group fader moves them together and keeps their distance, and MUTE silences them all. Copy a channel's EQ, filter, gate, compressor and pan to a channel of another console, or change an input gain and let Rigo move thresholds, sends and fader the other way.",
+    ["One fader across several consoles", "Channel copy between makers", "New gain, same sound"],
+    "Konsol grupları",
+    "Birden fazla konsolun kanallarını tek fader'a koyun; bir X32'nin yanında bir WING ya da bir Yamaha. Grup fader'ı hepsini birlikte hareket ettirir ve aralarındaki farkı korur; MUTE hepsini susturur. Bir kanalın EQ, filtre, gate, kompresör ve pan ayarlarını başka bir konsolun kanalına kopyalayın ya da giriş gain'ini değiştirin; Rigo eşikleri, send'leri ve fader'ı ters yönde kaydırır.",
+    ["Birden fazla konsola tek fader", "Markalar arası kanal kopyalama", "Yeni gain, aynı ses"]),
    ("stage-mix", "Rigo Smart StageMix with instruments on the stage",
     "Smart StageMix",
     "Every channel appears as its instrument at its place on stage. The ring shows the live level and the number the fader. Tap an instrument to open its channel, drag it to where it really stands, and move drums, guitars, keys or vocals with one group fader.",
@@ -500,10 +523,7 @@ GALLERY = [  # image, EN, TR
     ("x32-pro", "X32 Pro", "X32 Pro"), ("devices", "Devices", "Cihazlar"), ("setup", "Setup and scenes", "Kurulum ve sahneler"),
     ("diagnose", "System health", "Sistem sağlığı"), ("monitor-mix", "Monitor mix", "Monitör miksi"), ("mixer-wing", "Mixer · WING", "Mikser · WING"),
     ("mixer-cl5", "Mixer · Yamaha CL5", "Mikser · Yamaha CL5"), ("console-picker", "Console picker", "Konsol seçici"),
-    ("console-catalog", "Choose your console", "Konsolunuzu seçin")]
-
-PHONES = [("phone-mixer", "Mixer", "Mikser"), ("phone-channel", "Channel", "Kanal"), ("phone-delay", "Tower delay", "Kule gecikmesi"),
-          ("phone-diagnose", "System health", "Sistem sağlığı"), ("phone-stage", "Stage", "Sahne")]
+    ("console-catalog", "Choose your console", "Konsolunuzu seçin"), ("console-groups", "Console groups", "Konsol grupları")]
 
 def avail(name):
     try:
@@ -544,19 +564,50 @@ def chapters(L):
             n += 1
             out.append(feat(n, img, alt, te if en else tt, xe if en else xt, pe if en else pt, flip))
             flip = not flip
-        if cid == "anywhere":
-            out.append(phones(L))
     return "".join(out)
 
-def phones(L):
+# Rigo on phones and tablets, drawn by Rigo itself at each device's own pixel size (kind sets the frame).
+DEVICES = [
+ ("iPhone Duo", [("duo-fold-mixer", "fold", "Folded · Mixer", "Kapalı · Mikser"), ("duo-open-mixer", "open", "Open · Mixer", "Açık · Mikser"),
+                 ("duo-open-monitor", "open", "Open · Monitor mix", "Açık · Monitör miksi"), ("duo-land-delay", "land", "Open, on its side · Delay", "Açık, yan · Delay")],
+  "iPhone Duo folds. Closed, Rigo fills the outer display; opened, the layout grows to the inner display, upright or on its side, and shows more of the desk.",
+  "iPhone Duo katlanır. Kapalıyken Rigo dış ekranı doldurur; açılınca düzen iç ekrana büyür, dik ya da yan, ve masanın daha fazlasını gösterir."),
+ ("iPhone", [("phone-mixer", "phone", "Mixer", "Mikser"), ("phone-channel", "phone", "Channel", "Kanal"), ("phone-delay", "phone", "Tower delay", "Kule gecikmesi"),
+             ("phone-monitor", "phone", "Monitor mix", "Monitör miksi"), ("phone-stage", "phone", "Stage", "Sahne"), ("phone-diagnose", "phone", "System health", "Sistem sağlığı")],
+  "The full surface on an iPhone: faders, mutes and meters, every channel block, tower delay, the musicians' monitor mix, the stage and system health.",
+  "iPhone'da tam yüzey: fader, mute ve metreler, her kanal bloğu, kule gecikmesi, müzisyenlerin monitör miksi, sahne ve sistem sağlığı."),
+ ("iPad", [("ipad-mixer", "ipad", "Mixer", "Mikser"), ("ipad-line-check", "ipad", "Line check", "Line check"),
+           ("ipad-stage", "ipad", "Stage", "Sahne"), ("ipad-ring-out", "ipad", "Ring-out", "Ring-out")],
+  "On a 13-inch iPad the toolbar, the layers and every strip fit on one screen, the way most engineers walk the room.",
+  "13 inç iPad'de araç çubuğu, katmanlar ve tüm şeritler tek ekrana sığar; çoğu teknisyenin salonu dolaştığı gibi."),
+ ("Android", [("android-mixer", "phone", "Mixer", "Mikser"), ("android-channel", "phone", "Channel", "Kanal"), ("android-diagnose", "phone", "System health", "Sistem sağlığı")],
+  "The same Rigo on an Android phone, with the app from the Google Play test.",
+  "Android telefonda aynı Rigo; uygulama Google Play testinden."),
+]
+DSIZES = {"phone": "(max-width:640px) 44vw, 230px", "fold": "(max-width:640px) 44vw, 250px", "open": "(max-width:640px) 60vw, 330px",
+          "land": "(max-width:640px) 92vw, 520px", "ipad": "(max-width:900px) 92vw, 560px"}
+
+def dev_fig(name, kind, cap):
+    w, h = png_size(os.path.join(ROOT, original(name)))
+    return (f'<figure class="dv dv-{kind}"><div class="dframe">{pic(name, cap, cap, DSIZES[kind])}</div>'
+            f'<figcaption>{cap}<small>{w} × {h}</small></figcaption></figure>')
+
+def devices(L):
     en = L == "en"
-    ph = "".join(phone(p, ("Rigo on a phone: " if en else "Telefonda Rigo: ") + (e if en else t), e if en else t) for p, e, t in PHONES if avail(p))
-    if not ph:
+    tabs = []
+    for dname, items, ce, ct in DEVICES:
+        figs = "".join(dev_fig(n, k, e if en else t) for n, k, e, t in items if avail(n))
+        if figs:
+            tabs.append((dname, figs, ce if en else ct))
+    if not tabs:
         return ""
-    return f"""<section class="sec tight center"><div class="wrap">
-  <h3 class="rv">{'The full surface on a phone' if en else 'Telefonda tam yüzey'}</h3>
-  <p class="rv" style="max-width:640px;margin:0 auto;color:var(--mute)">{'Scan the QR code on the same Wi-Fi and the whole of Rigo opens, protected by a PIN. Install the Android app from Google Play, or add Rigo to the home screen on iPad and iPhone.' if en else "Aynı Wi-Fi'da QR kodu okutun; PIN korumalı tüm Rigo açılır. Android uygulamasını Google Play'den kurun ya da iPad ve iPhone'da Rigo'yu ana ekrana ekleyin."}</p>
-  <div class="phones">{ph}</div>
+    bt = "".join(f'<button type="button" role="tab" aria-selected="{"true" if i == 0 else "false"}"{" class=on" if i == 0 else ""}>{n}</button>' for i, (n, _, _) in enumerate(tabs))
+    ps = "".join(f'<div class="pane{" on" if i == 0 else ""}" role="tabpanel"><div class="devs">{f}</div><p class="cap">{c}</p></div>' for i, (_, f, c) in enumerate(tabs))
+    return f"""<section class="sec band center" id="devices"><div class="wrap">
+  <p class="kicker rv">{'Every screen' if en else 'Her ekran'}</p>
+  <h2 class="big rv d1">{'Mac, PC, iPhone, iPad and Android' if en else 'Mac, PC, iPhone, iPad ve Android'}</h2>
+  <p class="lead rv d2">{'Rigo runs on the computer at front of house and on the phone or tablet in your hand, iPhone Duo included. Every picture below was drawn by Rigo itself with demo consoles, at the device’s own pixel size; nothing is enlarged.' if en else 'Rigo FOH’taki bilgisayarda da elinizdeki telefon ya da tablette de çalışır, iPhone Duo dahil. Aşağıdaki her resmi Rigo kendisi demo konsollarla, cihazın kendi piksel boyutunda çizdi; hiçbiri büyütülmedi.'}</p>
+  <div class="switch dswitch rv d2"><div class="tabs" role="tablist">{bt}</div><div class="panes">{ps}</div></div>
 </div></section>"""
 
 def switcher(L):
@@ -585,11 +636,11 @@ def home(L):
 <section class="hero">
   <canvas class="hero-bg" aria-hidden="true"></canvas>
   <div class="wrap hero-in">
-    <a class="badge rv" href="download.html"><i>{'New' if en else 'Yeni'}</i>{'Version' if en else 'Sürüm'} {VERSION} · {'groups across consoles, channel copy and more' if en else 'konsollar arası gruplar, kanal kopyalama ve dahası'} →</a>
+    <a class="badge rv" href="download.html"><i>{'New' if en else 'Yeni'}</i>{'Version' if en else 'Sürüm'} {VERSION} · {'iPhone, iPad and iPhone Duo, console groups and more' if en else 'iPhone, iPad ve iPhone Duo, konsol grupları ve dahası'} →</a>
     <h1 class="rv d1">{'Your console.' if en else 'Konsolunuz.'}<br><span class="grad">{'Now smarter.' if en else 'Artık daha akıllı.'}</span></h1>
-    <p class="lead rv d2">{'Rigo Smart Console runs your digital mixer from a Mac, a PC, an iPad or a phone. Load a preset, check every line, align the towers, ring out the wedges and mix the show, with the whole stage on one screen.' if en else 'Rigo Smart Console dijital mikserinizi Mac, PC, iPad ya da telefondan yönetir. Preset yükleyin, her hattı kontrol edin, kuleleri hizalayın, wedge’leri ring-out edin ve şovu mikslerken tüm sahneyi tek ekranda görün.'}</p>
+    <p class="lead rv d2">{'Rigo Smart Console runs your digital mixer from a Mac, a PC, an iPad, an iPhone or an Android phone. Load a preset, check every line, align the towers, ring out the wedges and mix the show, with the whole stage on one screen.' if en else 'Rigo Smart Console dijital mikserinizi Mac, PC, iPad, iPhone ya da Android telefondan yönetir. Preset yükleyin, her hattı kontrol edin, kuleleri hizalayın, wedge’leri ring-out edin ve şovu mikslerken tüm sahneyi tek ekranda görün.'}</p>
     <p class="cta rv d3"><a class="btn" href="download.html">{down}{'Download for Mac and Windows' if en else 'Mac ve Windows için indir'}</a> <a class="btn ghost" href="{PLAY_TEST}">{'Get it on Google Play' if en else "Google Play'den al"}</a></p>
-    <div class="plats rv d3"><span>macOS</span><span>Windows</span><span>iPad</span><span>iPhone</span><span>Android</span></div>
+    <div class="plats rv d3"><span>macOS</span><span>Windows</span><span>iPhone</span><span>iPhone Duo</span><span>iPad</span><span>Android</span></div>
   </div>
   <div class="stage3d"><div class="tilt glow">{shot("mixer-x32", "Rigo Smart Console mixer view with three demo consoles", "Rigo Smart Console · Mixer", False, "(max-width:1340px) 100vw, 1300px")}</div></div>
   <div class="wrap"><div class="stats">{stats}</div></div>
@@ -601,6 +652,8 @@ def home(L):
   <p class="lead rv d2">{'Rigo draws each console family the way its own surface is laid out, with its own layers, keys and colours. Connect several desks at once and move between them with one tap.' if en else 'Rigo her konsol ailesini kendi yüzeyinin düzeniyle çizer: kendi katmanları, tuşları ve renkleriyle. Birden fazla masaya aynı anda bağlanın, tek dokunuşla aralarında geçin.'}</p>
   <div class="rv d2">{switcher(L)}</div>
 </div></section>
+
+{devices(L)}
 
 {chapters(L)}
 
@@ -645,7 +698,7 @@ def home(L):
 
 <section class="ctaband"><div class="wrap">
   <h2 class="rv">{'Ready for your next show' if en else 'Bir sonraki şovunuza hazır'}</h2>
-  <p class="lead rv d1" style="margin:0 auto">{'Rigo runs on macOS and Windows, with iPad, iPhone and Android as remote screens. Try it with the demo consoles, no hardware needed.' if en else "Rigo macOS ve Windows'ta çalışır; iPad, iPhone ve Android uzaktan ekran olur. Demo konsollarla donanımsız deneyin."}</p>
+  <p class="lead rv d1" style="margin:0 auto">{'Rigo runs on macOS, Windows, iPhone, iPad and Android. Try it with the demo consoles, no hardware needed.' if en else "Rigo macOS, Windows, iPhone, iPad ve Android'de çalışır. Demo konsollarla donanımsız deneyin."}</p>
   <p class="cta rv d2"><a class="btn" href="download.html">{down}{'Download Rigo' if en else "Rigo'yu indir"}</a> <a class="btn ghost" href="manual.html">{'Read the manual' if en else 'Kılavuzu okuyun'}</a></p>
 </div></section>
 """
@@ -724,6 +777,7 @@ def pages(L):
   <p>{'Rigo connects to your console over the network and adds the tools a sound engineer reaches for at every show, in the order a show runs: preparing, line check, system tuning, mixing and working from anywhere in the room.' if en else 'Rigo konsolunuza ağ üzerinden bağlanır ve ses teknisyeninin her şovda uzandığı araçları şovun akış sırasıyla ekler: hazırlık, line check, sistem ayarı, miks ve salonun her yerinden çalışma.'}</p>
 </div></section>
 {chapters(L)}
+{devices(L)}
 <section class="sec band"><div class="wrap">
   <div class="center"><h2 class="big rv">{'More tools' if en else 'Diğer araçlar'}</h2></div>
   <div class="grid4" style="margin-top:44px">{more}</div>
@@ -769,11 +823,15 @@ def pages(L):
 <section class="intro"><div class="wrap">
   <p class="kicker">{'Download' if en else 'İndir'} · {'Version' if en else 'Sürüm'} {VERSION}</p>
   <h1>{'Get Rigo' if en else "Rigo'yu edinin"}</h1>
-  <p>{'Install Rigo on the computer at front of house. Phones and tablets connect to it as remote screens.' if en else "Rigo'yu FOH'taki bilgisayara kurun. Telefon ve tabletler ona uzaktan ekran olarak bağlanır."}</p>
+  <p>{'Rigo runs on a Mac or a Windows computer, on Android, and as an App Store app on iPhone, iPad and Mac. Any phone or tablet can also open Rigo from a computer as a remote screen.' if en else "Rigo Mac veya Windows bilgisayarda, Android'de ve App Store uygulaması olarak iPhone, iPad ve Mac'te çalışır. Her telefon ve tablet bilgisayardaki Rigo'yu uzaktan ekran olarak da açabilir."}</p>
 </div></section>
 <section class="sec" style="padding-top:0"><div class="wrap">
   {download_cards(L)}
   <p class="small" style="margin-top:18px">{'PDF manuals' if en else 'PDF kılavuzlar'}: {pdf_links()}</p>
+</div></section>
+<section class="sec tight"><div class="wrap">
+  <h2 class="big">{'Free and Pro' if en else 'Ücretsiz ve Pro'}</h2>
+  <div style="margin-top:30px">{buy(L)}</div>
 </div></section>
 <section class="sec band"><div class="wrap">
   <h2 class="big">{'Up and running in three steps' if en else 'Üç adımda hazır'}</h2>
@@ -785,7 +843,7 @@ def pages(L):
     if en:
         man = [("Getting started", "<ol><li>Connect the computer to the same network as the console, by cable or through a Wi-Fi access point.</li><li>Open Rigo and press <b>+</b>. Choose <b>Scan network</b> to find the console, <b>Connect</b> to enter its IP address, or <b>Demo consoles</b> to try Rigo without hardware.</li><li>Each connected console appears at the top. Click one to make it active.</li><li>Turn <b>Write</b> on when you want changes to reach the console.</li></ol>"),
                ("Console view", "<ul><li>Choose a layer on the left: Input 1-16, Input 17-32, Aux In, Bus, Matrix, DCA or FX Rack.</li><li>GT, CMP, EQ and INS show each channel's processing; SEL opens the channel.</li><li>Undo / History steps back any change Rigo made.</li></ul>"),
-               ("Remote control", "<ul><li>Press <b>iPad · Android</b>. Scan the QR code with a phone or tablet on the same Wi-Fi.</li><li>The session is protected by a PIN. A second QR code opens wireless alignment directly.</li><li>Android: install the Rigo app and enter the address Rigo shows. iPad and iPhone: open the link in Safari, then Add to Home Screen.</li></ul>"),
+               ("Remote control", "<ul><li>Press <b>iPad · Android</b>. Scan the QR code with a phone or tablet on the same Wi-Fi.</li><li>The session is protected by a PIN. A second QR code opens wireless alignment directly.</li><li>Android: install the Rigo app and enter the address Rigo shows. iPad and iPhone: open the link in Safari, then Add to Home Screen, or use the Rigo app from the App Store once it is approved.</li></ul>"),
                ("Smart tools", "<ul><li><b>Monitor Delay</b>: set every output by hand, from distance, or with pink noise and auto measure.</li><li><b>Stage Mix</b>: channels drawn as instruments on the stage, with group faders.</li><li><b>Automix</b>: gain sharing for speech mics, with priority and linked pairs.</li><li><b>Line Check</b>: peak hold, clip and weak flags, suggested trim.</li><li><b>Ring-Out</b>: automatic monitor ring-out with notches and a safety margin.</li><li><b>Measure</b>: audio devices, latency calibration and distance reference.</li><li><b>DAW · Record</b> and <b>Show · Rider · Patch</b>: multitrack recording and show files.</li></ul>"),
                ("Diagnose, Align, Feedback", "<ul><li>The Diagnose tab on the right shows the health score and every warning.</li><li>Align computes tower delay from distance and temperature and applies it per output.</li><li>Feedback listens with the computer's microphone and can write notches automatically.</li></ul>"),
                ("Troubleshooting", "<ul><li>No console found: check the network, then connect by IP address.</li><li>Controls do nothing: check that Write is on.</li><li>Phone cannot connect: phone and computer must be on the same Wi-Fi; on Windows allow Rigo on private networks.</li></ul>")]
@@ -794,7 +852,7 @@ def pages(L):
     else:
         man = [("Başlarken", "<ol><li>Bilgisayarı konsolla aynı ağa bağlayın; kabloyla veya Wi-Fi erişim noktasıyla.</li><li>Rigo'yu açın ve <b>+</b>'ya basın. Konsolu bulmak için <b>Scan network</b>, IP adresini girmek için <b>Connect</b>, donanımsız denemek için <b>Demo consoles</b>.</li><li>Bağlanan her konsol üstte görünür. Etkinleştirmek için birine tıklayın.</li><li>Değişikliklerin konsola gitmesini istediğinizde <b>Write</b>'ı açın.</li></ol>"),
                ("Konsol görünümü", "<ul><li>Soldan katman seçin: Input 1-16, Input 17-32, Aux In, Bus, Matrix, DCA veya FX Rack.</li><li>GT, CMP, EQ ve INS her kanalın işlemesini gösterir; SEL kanalı açar.</li><li>Undo / History, Rigo'nun yaptığı her değişikliği geri alır.</li></ul>"),
-               ("Uzaktan kontrol", "<ul><li><b>iPad · Android</b>'e basın. Aynı Wi-Fi'daki telefon veya tabletle QR kodu okutun.</li><li>Oturum PIN ile korunur. İkinci QR kod doğrudan kablosuz hizalamayı açar.</li><li>Android: Rigo uygulamasını kurun ve Rigo'nun gösterdiği adresi girin. iPad ve iPhone: bağlantıyı Safari'de açın, sonra Ana Ekrana Ekle.</li></ul>"),
+               ("Uzaktan kontrol", "<ul><li><b>iPad · Android</b>'e basın. Aynı Wi-Fi'daki telefon veya tabletle QR kodu okutun.</li><li>Oturum PIN ile korunur. İkinci QR kod doğrudan kablosuz hizalamayı açar.</li><li>Android: Rigo uygulamasını kurun ve Rigo'nun gösterdiği adresi girin. iPad ve iPhone: bağlantıyı Safari'de açın, sonra Ana Ekrana Ekle; ya da onaylanınca App Store'daki Rigo uygulamasını kullanın.</li></ul>"),
                ("Akıllı araçlar", "<ul><li><b>Monitor Delay</b>: her çıkışı elle, mesafeden veya pink noise ve otomatik ölçümle ayarlayın.</li><li><b>Stage Mix</b>: kanallar sahnede enstrüman olarak, grup fader'larıyla.</li><li><b>Automix</b>: konuşma mikrofonları için kazanç paylaşımı, öncelik ve bağlı çiftler.</li><li><b>Line Check</b>: tepe tutma, clip ve zayıf sinyal uyarısı, trim önerisi.</li><li><b>Ring-Out</b>: notch ve güvenlik payıyla otomatik monitör ring-out.</li><li><b>Measure</b>: ses cihazları, gecikme kalibrasyonu ve mesafe referansı.</li><li><b>DAW · Record</b> ve <b>Show · Rider · Patch</b>: çok kanallı kayıt ve şov dosyaları.</li></ul>"),
                ("Diagnose, Align, Feedback", "<ul><li>Sağdaki Diagnose sekmesi sağlık puanını ve tüm uyarıları gösterir.</li><li>Align, mesafe ve sıcaklıktan kule gecikmesini hesaplar ve çıkış bazında uygular.</li><li>Feedback, bilgisayarın mikrofonuyla dinler ve notch'ları otomatik yazabilir.</li></ul>"),
                ("Sorun giderme", "<ul><li>Konsol bulunamıyor: ağı kontrol edin, sonra IP adresiyle bağlanın.</li><li>Kontroller çalışmıyor: Write'ın açık olduğunu kontrol edin.</li><li>Telefon bağlanmıyor: telefon ve bilgisayar aynı Wi-Fi'da olmalı; Windows'ta Rigo'ya özel ağlarda izin verin.</li></ul>")]
@@ -881,8 +939,8 @@ def page(L, key, title, body):
 <title>{title}</title>
 {seo_head(L, key, title)}
 <link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
-<link rel="stylesheet" href="site.css?v=9">
-<script src="site.js?v=9" defer></script>
+<link rel="stylesheet" href="site.css?v=10">
+<script src="site.js?v=10" defer></script>
 </head>
 <body>
 <header class="top"><div class="wrap">

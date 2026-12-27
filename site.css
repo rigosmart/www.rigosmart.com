@@ -323,3 +323,21 @@ details p{margin:12px 0 0}
 }
 @media (max-width:640px){.hero-bg{opacity:.28}.lb-top{flex-wrap:wrap;gap:8px}}
 .lb-top b,.lb-top .res{white-space:nowrap}
+/* devices: iPhone Duo, iPhone, iPad, Android (round 0.9.8) */
+.dswitch{margin-top:44px}
+.devs{display:flex;justify-content:center;align-items:flex-end;gap:26px;flex-wrap:wrap}
+.dv{margin:0}
+.dv-phone{width:220px}.dv-fold{width:250px}.dv-open{width:330px}.dv-land{width:520px}.dv-ipad{width:560px}
+.dframe{border-radius:36px;padding:9px;background:linear-gradient(160deg,#2a2f37,#0e1115);box-shadow:0 0 0 1px rgba(255,255,255,.1),0 40px 80px -30px rgba(0,0,0,.9)}
+.dframe img{border-radius:28px;cursor:zoom-in;display:block;width:100%;height:auto}
+.dv-fold .dframe{border-radius:30px}.dv-fold .dframe img{border-radius:22px}
+.dv-open .dframe,.dv-land .dframe{border-radius:26px;padding:8px}.dv-open .dframe img,.dv-land .dframe img{border-radius:18px}
+.dv-ipad .dframe{border-radius:24px;padding:12px}.dv-ipad .dframe img{border-radius:12px}
+.dv figcaption{text-align:center;margin-top:14px;font-size:14px;color:var(--txt2);font-weight:600}
+.dv figcaption small{display:block;color:var(--mute);font-weight:500;font-size:12px;margin-top:3px;letter-spacing:.02em}
+.btn.soon{cursor:default;opacity:.85}
+@media (max-width:640px){
+  .devs{gap:14px}
+  .dv-phone{width:44%}.dv-fold{width:46%}.dv-open{width:62%}.dv-land,.dv-ipad{width:100%}
+  .dframe{border-radius:24px;padding:6px}.dframe img{border-radius:19px}
+}
