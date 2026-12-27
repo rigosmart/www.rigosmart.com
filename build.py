@@ -960,7 +960,7 @@ def page(L, key, title, body):
 <title>{title}</title>
 {seo_head(L, key, title)}
 <link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
-<link rel="stylesheet" href="site.css?v=11">
+<link rel="stylesheet" href="site.css?v=12">
 <script src="site.js?v=11" defer></script>
 </head>
 <body>

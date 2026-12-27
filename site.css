@@ -58,7 +58,8 @@ b,strong{color:var(--txt)}
 .brand:hover{color:var(--txt)}
 .bt{display:flex;flex-direction:column;line-height:1}
 .word{font-size:25px;font-weight:700;letter-spacing:-.03em}
-.word .i{color:inherit}
+.word .i{color:inherit;position:relative}
+.word .i::after{content:"";position:absolute;left:50%;top:.02em;width:.2em;height:.2em;margin-left:-.1em;border-radius:50%;background:var(--or)}
 .bt small{font-size:9.5px;letter-spacing:.24em;font-weight:700;color:var(--mute);margin-top:3px;text-transform:uppercase}
 
 /* Header */
