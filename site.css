@@ -341,3 +341,32 @@ details p{margin:12px 0 0}
   .dv-phone{width:44%}.dv-fold{width:46%}.dv-open{width:62%}.dv-land,.dv-ipad{width:100%}
   .dframe{border-radius:24px;padding:6px}.dframe img{border-radius:19px}
 }
+/* platform pictures under the hero (replace the text chips) */
+.strip{display:flex;justify-content:center;align-items:flex-end;gap:22px;margin-top:34px;flex-wrap:wrap}
+.mini{display:block;position:relative;transition:transform .25s}
+.mini:hover{transform:translateY(-4px)}
+.mini img{display:block;width:100%;height:auto}
+.mini-mac{width:118px;padding:4px 4px 0;background:#1a1e25;border-radius:7px 7px 0 0;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.mini-mac::after{content:"";position:absolute;left:-12px;right:-12px;bottom:-7px;height:7px;background:linear-gradient(#3a4049,#1c2027);border-radius:0 0 8px 8px}
+.mini-win{width:118px;padding:4px;background:#1a1e25;border-radius:4px;box-shadow:0 0 0 1px rgba(255,255,255,.12);margin-bottom:12px}
+.mini-win::after{content:"";position:absolute;left:50%;bottom:-12px;width:34px;height:12px;margin-left:-17px;background:linear-gradient(#2c3139,#1c2027);clip-path:polygon(35% 0,65% 0,100% 100%,0 100%)}
+.mini-ipad{width:92px;padding:5px;background:#1a1e25;border-radius:9px;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.mini-phone{width:36px;padding:3px;background:#1a1e25;border-radius:8px;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.mini-fold{width:44px;padding:3px;background:#1a1e25;border-radius:8px;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.mini img{border-radius:3px}
+/* Mac and Windows frames in the device section */
+.dv-mac,.dv-win{width:540px}
+.dv-mac .dframe{border-radius:16px 16px 4px 4px;padding:10px 10px 12px}
+.dv-mac .dframe img{border-radius:6px}
+.dv-mac .dframe{position:relative}
+.dv-mac .dframe::after{content:"";position:absolute;left:-26px;right:-26px;bottom:-12px;height:12px;background:linear-gradient(#3a4049,#181b21);border-radius:0 0 14px 14px}
+.dv-mac figcaption{margin-top:26px}
+.dv-win .dframe{border-radius:8px;padding:10px;position:relative}
+.dv-win .dframe img{border-radius:3px}
+.dv-win .dframe::after{content:"";position:absolute;left:50%;bottom:-30px;width:120px;height:30px;margin-left:-60px;background:linear-gradient(#2c3139,#16191e);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%)}
+.dv-win figcaption{margin-top:42px}
+@media (max-width:640px){.dv-mac,.dv-win{width:100%}.strip{gap:14px}.mini-mac,.mini-win{width:92px}.mini-ipad{width:72px}}
+.dv-mac{margin:0 22px}
+@media (max-width:640px){.strip{gap:10px}.mini-mac,.mini-win{width:64px}.mini-mac::after{left:-7px;right:-7px;height:5px;bottom:-5px}.mini-win{margin-bottom:9px}.mini-win::after{bottom:-9px;height:9px;width:24px;margin-left:-12px}.mini-ipad{width:52px;padding:3px}.mini-phone{width:24px;padding:2px;border-radius:5px}.mini-fold{width:30px;padding:2px;border-radius:5px}.dv-mac{margin:0 18px}}
+.dv-mac,.dv-win{width:510px}
+@media (max-width:640px){.dv-mac,.dv-win{width:calc(100% - 36px)}}

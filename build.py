@@ -568,10 +568,12 @@ def chapters(L):
 
 # Rigo on phones and tablets, drawn by Rigo itself at each device's own pixel size (kind sets the frame).
 DEVICES = [
- ("iPhone Duo", [("duo-fold-mixer", "fold", "Folded · Mixer", "Kapalı · Mikser"), ("duo-open-mixer", "open", "Open · Mixer", "Açık · Mikser"),
-                 ("duo-open-monitor", "open", "Open · Monitor mix", "Açık · Monitör miksi"), ("duo-land-delay", "land", "Open, on its side · Delay", "Açık, yan · Delay")],
-  "iPhone Duo folds. Closed, Rigo fills the outer display; opened, the layout grows to the inner display, upright or on its side, and shows more of the desk.",
-  "iPhone Duo katlanır. Kapalıyken Rigo dış ekranı doldurur; açılınca düzen iç ekrana büyür, dik ya da yan, ve masanın daha fazlasını gösterir."),
+ ("macOS", [("mac-mixer", "mac", "Mixer · X32", "Mikser · X32"), ("mac-delay", "mac", "Delay", "Delay")],
+  "On a 16-inch MacBook Pro. The Mac app is signed with an Apple Developer ID and checked by Apple.",
+  "16 inç MacBook Pro'da. Mac uygulaması Apple Developer ID ile imzalı ve Apple tarafından denetlenmiştir."),
+ ("Windows", [("win-mixer", "win", "Mixer · Yamaha CL5", "Mikser · Yamaha CL5"), ("win-stage", "win", "Stage", "Sahne")],
+  "On a 4K Windows screen, with the installer or the portable version.",
+  "4K Windows ekranında; kurulum ya da taşınabilir sürümle."),
  ("iPhone", [("phone-mixer", "phone", "Mixer", "Mikser"), ("phone-channel", "phone", "Channel", "Kanal"), ("phone-delay", "phone", "Tower delay", "Kule gecikmesi"),
              ("phone-monitor", "phone", "Monitor mix", "Monitör miksi"), ("phone-stage", "phone", "Stage", "Sahne"), ("phone-diagnose", "phone", "System health", "Sistem sağlığı")],
   "The full surface on an iPhone: faders, mutes and meters, every channel block, tower delay, the musicians' monitor mix, the stage and system health.",
@@ -580,11 +582,15 @@ DEVICES = [
            ("ipad-stage", "ipad", "Stage", "Sahne"), ("ipad-ring-out", "ipad", "Ring-out", "Ring-out")],
   "On a 13-inch iPad the toolbar, the layers and every strip fit on one screen, the way most engineers walk the room.",
   "13 inç iPad'de araç çubuğu, katmanlar ve tüm şeritler tek ekrana sığar; çoğu teknisyenin salonu dolaştığı gibi."),
+ ("iPhone Duo", [("duo-fold-mixer", "fold", "Folded · Mixer", "Kapalı · Mikser"), ("duo-open-monitor", "open", "Open · Monitor mix", "Açık · Monitör miksi"),
+                 ("duo-land-delay", "land", "Open, on its side · Delay", "Açık, yan · Delay")],
+  "iPhone Duo folds. Closed, Rigo fills the outer display; opened, the layout grows to the inner display, upright or on its side.",
+  "iPhone Duo katlanır. Kapalıyken Rigo dış ekranı doldurur; açılınca düzen iç ekrana büyür, dik ya da yan."),
  ("Android", [("android-mixer", "phone", "Mixer", "Mikser"), ("android-channel", "phone", "Channel", "Kanal"), ("android-diagnose", "phone", "System health", "Sistem sağlığı")],
   "The same Rigo on an Android phone, with the app from the Google Play test.",
   "Android telefonda aynı Rigo; uygulama Google Play testinden."),
 ]
-DSIZES = {"phone": "(max-width:640px) 44vw, 230px", "fold": "(max-width:640px) 44vw, 250px", "open": "(max-width:640px) 60vw, 330px",
+DSIZES = {"mac": "(max-width:900px) 92vw, 510px", "win": "(max-width:900px) 92vw, 510px", "phone": "(max-width:640px) 44vw, 230px", "fold": "(max-width:640px) 44vw, 250px", "open": "(max-width:640px) 60vw, 330px",
           "land": "(max-width:640px) 92vw, 520px", "ipad": "(max-width:900px) 92vw, 560px"}
 
 def dev_fig(name, kind, cap):
@@ -605,10 +611,24 @@ def devices(L):
     ps = "".join(f'<div class="pane{" on" if i == 0 else ""}" role="tabpanel"><div class="devs">{f}</div><p class="cap">{c}</p></div>' for i, (_, f, c) in enumerate(tabs))
     return f"""<section class="sec band center" id="devices"><div class="wrap">
   <p class="kicker rv">{'Every screen' if en else 'Her ekran'}</p>
-  <h2 class="big rv d1">{'Mac, PC, iPhone, iPad and Android' if en else 'Mac, PC, iPhone, iPad ve Android'}</h2>
-  <p class="lead rv d2">{'Rigo runs on the computer at front of house and on the phone or tablet in your hand, iPhone Duo included. Every picture below was drawn by Rigo itself with demo consoles, at the device’s own pixel size; nothing is enlarged.' if en else 'Rigo FOH’taki bilgisayarda da elinizdeki telefon ya da tablette de çalışır, iPhone Duo dahil. Aşağıdaki her resmi Rigo kendisi demo konsollarla, cihazın kendi piksel boyutunda çizdi; hiçbiri büyütülmedi.'}</p>
+  <h2 class="big rv d1">{'One Rigo, every screen' if en else 'Tek Rigo, her ekran'}</h2>
+  <p class="lead rv d2">{'The same Rigo on the computer at front of house and on the phone or tablet in your hand. Every picture below was drawn by Rigo itself with demo consoles, at the device’s own pixel size; nothing is enlarged.' if en else 'FOH’taki bilgisayarda ve elinizdeki telefon ya da tablette aynı Rigo. Aşağıdaki her resmi Rigo kendisi demo konsollarla, cihazın kendi piksel boyutunda çizdi; hiçbiri büyütülmedi.'}</p>
   <div class="switch dswitch rv d2"><div class="tabs" role="tablist">{bt}</div><div class="panes">{ps}</div></div>
 </div></section>"""
+
+# Small pictures of every platform under the hero; each opens its tab in the device section.
+STRIP = [("macOS", "mac-mixer", 960, "mac"), ("Windows", "win-mixer", 960, "win"), ("iPad", "ipad-mixer", 960, "ipad"),
+         ("iPhone", "phone-mixer", 390, "phone"), ("iPhone Duo", "duo-fold-mixer", 466, "fold"), ("Android", "android-mixer", 448, "phone")]
+
+def devstrip():
+    names = [d[0] for d in DEVICES]
+    out = []
+    for name, img, w, kind in STRIP:
+        if not avail(img) or name not in names:
+            continue
+        out.append(f'<a class="mini mini-{kind}" href="#devices" data-dev="{names.index(name)}" title="{name}" aria-label="{name}">'
+                   f'<img src="ui-{img}-{w}.webp" alt="" loading="eager" decoding="async"></a>')
+    return '<div class="strip rv d3">' + "".join(out) + "</div>"
 
 def switcher(L):
     en = L == "en"
@@ -636,11 +656,11 @@ def home(L):
 <section class="hero">
   <canvas class="hero-bg" aria-hidden="true"></canvas>
   <div class="wrap hero-in">
-    <a class="badge rv" href="download.html"><i>{'New' if en else 'Yeni'}</i>{'Version' if en else 'Sürüm'} {VERSION} · {'iPhone, iPad and iPhone Duo, console groups and more' if en else 'iPhone, iPad ve iPhone Duo, konsol grupları ve dahası'} →</a>
+    <a class="badge rv" href="download.html"><i>{'New' if en else 'Yeni'}</i>{'Version' if en else 'Sürüm'} {VERSION} · {'iPhone and iPad app, console groups and more' if en else 'iPhone ve iPad uygulaması, konsol grupları ve dahası'} →</a>
     <h1 class="rv d1">{'Your console.' if en else 'Konsolunuz.'}<br><span class="grad">{'Now smarter.' if en else 'Artık daha akıllı.'}</span></h1>
     <p class="lead rv d2">{'Rigo Smart Console runs your digital mixer from a Mac, a PC, an iPad, an iPhone or an Android phone. Load a preset, check every line, align the towers, ring out the wedges and mix the show, with the whole stage on one screen.' if en else 'Rigo Smart Console dijital mikserinizi Mac, PC, iPad, iPhone ya da Android telefondan yönetir. Preset yükleyin, her hattı kontrol edin, kuleleri hizalayın, wedge’leri ring-out edin ve şovu mikslerken tüm sahneyi tek ekranda görün.'}</p>
     <p class="cta rv d3"><a class="btn" href="download.html">{down}{'Download for Mac and Windows' if en else 'Mac ve Windows için indir'}</a> <a class="btn ghost" href="{PLAY_TEST}">{'Get it on Google Play' if en else "Google Play'den al"}</a></p>
-    <div class="plats rv d3"><span>macOS</span><span>Windows</span><span>iPhone</span><span>iPhone Duo</span><span>iPad</span><span>Android</span></div>
+    {devstrip()}
   </div>
   <div class="stage3d"><div class="tilt glow">{shot("mixer-x32", "Rigo Smart Console mixer view with three demo consoles", "Rigo Smart Console · Mixer", False, "(max-width:1340px) 100vw, 1300px")}</div></div>
   <div class="wrap"><div class="stats">{stats}</div></div>
@@ -939,8 +959,8 @@ def page(L, key, title, body):
 <title>{title}</title>
 {seo_head(L, key, title)}
 <link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
-<link rel="stylesheet" href="site.css?v=10">
-<script src="site.js?v=10" defer></script>
+<link rel="stylesheet" href="site.css?v=11">
+<script src="site.js?v=11" defer></script>
 </head>
 <body>
 <header class="top"><div class="wrap">

@@ -69,6 +69,15 @@
     bs.forEach(function (b, i) { b.addEventListener('click', function () { bs.forEach(function (x, j) { x.classList.toggle('on', i === j); x.setAttribute('aria-selected', i === j); ps[j].classList.toggle('on', i === j); }); }); });
   });
 
+  /* platform pictures under the hero open their tab in the device section */
+  d.querySelectorAll('.mini[data-dev]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var sec = d.getElementById('devices'); if (!sec) return; e.preventDefault();
+      var b = sec.querySelectorAll('.tabs button')[+a.getAttribute('data-dev')]; if (b) b.click();
+      sec.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
   /* lightbox: every screenshot opens large; one more click shows the 8K original at 100 % */
   var items = [].slice.call(d.querySelectorAll('[data-full]'));
   if (!items.length) return;
