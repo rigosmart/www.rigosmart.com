@@ -15,9 +15,9 @@ SHOTS = "0.9.8"   # version the 8K pictures were taken with
 REPO = "https://github.com/rigosmart/www.rigosmart.com"
 REL = REPO + "/releases/latest"
 DL = REL + "/download/"
-PDFS = [("English", "Rigo.Smart.Sound.Engineer.-.Manual.-.English.pdf"), ("Türkçe", "Rigo.Smart.Sound.Engineer.-.Manual.-.Turkce.pdf"),
-        ("Español", "Rigo.Smart.Sound.Engineer.-.Manual.-.Espanol.pdf"), ("中文", "Rigo.Smart.Sound.Engineer.-.Manual.-.Chinese.pdf")]
-pdf_links = lambda: " · ".join(f'<a href="{DL}{f}">{n}</a>' for n, f in PDFS)
+PDFS = [("English", "Rigo-Smart-Console-Manual-English.pdf"), ("Türkçe", "Rigo-Smart-Console-Manual-Turkce.pdf"),
+        ("Español", "Rigo-Smart-Console-Manual-Espanol.pdf"), ("中文", "Rigo-Smart-Console-Manual-Chinese.pdf")]
+pdf_links = lambda: " · ".join(f'<a href="{f}">{n}</a>' for n, f in PDFS)   # PDFs sit next to the pages, made by manual_pdf.py
 PLAY_TEST = "https://play.google.com/apps/internaltest/4700717307950098555"
 CHANNEL = "https://www.youtube.com/@RIGOSMART"
 LINKEDIN = "https://www.linkedin.com/company/rigosmart/"
@@ -785,6 +785,45 @@ def privacy_body(L):
 </div></section>
 <section class=\"sec policy\" style=\"padding-top:0\"><div class=\"wrap\" style=\"max-width:820px\">{secs}</div></section>"""
 
+def manual_block(b, lbl):
+    t = b[0]
+    if t == "p": return f"<p>{b[1]}</p>"
+    if t == "h": return f"<h3>{b[1]}</h3>"
+    if t == "list": return "<ul>" + "".join(f"<li>{x}</li>" for x in b[1]) + "</ul>"
+    if t == "steps": return '<ol class="msteps">' + "".join(f"<li>{x}</li>" for x in b[1]) + "</ol>"
+    if t in ("note", "tip", "caution"): return f'<div class="mbox {t}"><b>{lbl[t]}</b><p>{b[1]}</p></div>'
+    if t == "img": return f'<figure class="mfig">{pic(b[1], b[2], b[2], "(max-width:900px) 100vw, 860px")}<figcaption>{b[2]}</figcaption></figure>'
+    if t == "imgs":
+        return '<div class="mdevs">' + "".join(f'<figure>{pic(n, c, c, "(max-width:900px) 33vw, 280px")}<figcaption>{c}</figcaption></figure>' for n, c in b[1]) + "</div>"
+    if t == "table":
+        return ('<div class="mtable"><table><tr>' + "".join(f"<th>{h}</th>" for h in b[1]) + "</tr>"
+                + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in b[2]) + "</table></div>")
+    raise ValueError(t)
+
+def manual_page(L):
+    """The web manual: the same chapters as the PDF manuals (manual_en.py / manual_tr.py)."""
+    import importlib.util
+    lang = "en" if L == "en" else "tr"
+    spec = importlib.util.spec_from_file_location("manual_" + lang, os.path.join(ROOT, f"manual_{lang}.py"))
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); M = m.L
+    en = lang == "en"
+    toc = "".join(f'<li><a href="#c{i + 1}">{t}</a></li>' for i, (t, _, _) in enumerate(M["ch"]))
+    body = "".join(f'<div class="chap" id="c{i + 1}"><h2><span>{i + 1:02d}</span> {t}</h2><p class="mintro">{intro}</p>'
+                   + "".join(manual_block(b, M["lbl"]) for b in blocks) + "</div>"
+                   for i, (t, intro, blocks) in enumerate(M["ch"])).replace("{v}", VERSION)
+    intro = (f"Everything Rigo {VERSION} does, chapter by chapter, with pictures. The same manual is available as a PDF in English, Turkish, Spanish and Chinese."
+             if en else f"Rigo {VERSION}'un yaptığı her şey, bölüm bölüm ve görüntülerle. Aynı kılavuz İngilizce, Türkçe, İspanyolca ve Çince PDF olarak da var.")
+    return f"""
+<section class="intro"><div class="wrap">
+  <p class="kicker">{'Manual' if en else 'Kılavuz'} · {VERSION}</p>
+  <h1>{'Rigo Smart Console user manual' if en else 'Rigo Smart Console kullanım kılavuzu'}</h1>
+  <p>{intro}</p>
+  <p class="cta"><a class="btn" href="{PDFS[0 if en else 1][1]}">{'Download the PDF manual' if en else 'PDF kılavuzu indirin'}</a></p>
+  <p class="small">{'PDF in every language' if en else 'Tüm dillerde PDF'}: {pdf_links()}</p>
+  <ol class="toc">{toc}</ol>
+</div></section>
+<section class="sec man" style="padding-top:0"><div class="wrap narrow">{body}</div></section>"""
+
 def pages(L):
     en = L == "en"
     P = {}
@@ -861,36 +900,7 @@ def pages(L):
   <p class="small" style="margin-top:22px">{'Windows may show "Windows protected your PC": choose More info, then Run anyway. If the firewall asks, allow Rigo on private networks so it can reach the console.' if en else 'Windows "Bilgisayarınız korundu" derse: Ek bilgi, sonra Yine de çalıştır. Güvenlik duvarı sorarsa Rigo’ya özel ağlarda izin verin; konsola erişmesi için gereklidir.'}</p>
 </div></section>""")
 
-    if en:
-        man = [("Getting started", "<ol><li>Connect the computer to the same network as the console, by cable or through a Wi-Fi access point.</li><li>Open Rigo and press <b>+</b>. Choose <b>Scan network</b> to find the console, <b>Connect</b> to enter its IP address, or <b>Demo consoles</b> to try Rigo without hardware.</li><li>Each connected console appears at the top. Click one to make it active.</li><li>Turn <b>Write</b> on when you want changes to reach the console.</li></ol>"),
-               ("Console view", "<ul><li>Choose a layer on the left: Input 1-16, Input 17-32, Aux In, Bus, Matrix, DCA or FX Rack.</li><li>GT, CMP, EQ and INS show each channel's processing; SEL opens the channel.</li><li>Undo / History steps back any change Rigo made.</li></ul>"),
-               ("Remote control", "<ul><li>Press <b>iPad · Android</b>. Scan the QR code with a phone or tablet on the same Wi-Fi.</li><li>The session is protected by a PIN. A second QR code opens wireless alignment directly.</li><li>Android: install the Rigo app and enter the address Rigo shows. iPad and iPhone: open the link in Safari, then Add to Home Screen, or use the Rigo app from the App Store once it is approved.</li></ul>"),
-               ("Smart tools", "<ul><li><b>Monitor Delay</b>: set every output by hand, from distance, or with pink noise and auto measure.</li><li><b>Stage Mix</b>: channels drawn as instruments on the stage, with group faders.</li><li><b>Automix</b>: gain sharing for speech mics, with priority and linked pairs.</li><li><b>Line Check</b>: peak hold, clip and weak flags, suggested trim.</li><li><b>Ring-Out</b>: automatic monitor ring-out with notches and a safety margin.</li><li><b>Measure</b>: audio devices, latency calibration and distance reference.</li><li><b>DAW · Record</b> and <b>Show · Rider · Patch</b>: multitrack recording and show files.</li></ul>"),
-               ("Diagnose, Align, Feedback", "<ul><li>The Diagnose tab on the right shows the health score and every warning.</li><li>Align computes tower delay from distance and temperature and applies it per output.</li><li>Feedback listens with the computer's microphone and can write notches automatically.</li></ul>"),
-               ("Troubleshooting", "<ul><li>No console found: check the network, then connect by IP address.</li><li>Controls do nothing: check that Write is on.</li><li>Phone cannot connect: phone and computer must be on the same Wi-Fi; on Windows allow Rigo on private networks.</li></ul>")]
-        intro = "The essentials on one page. The full PDF manual is available in English, Turkish, Spanish and Chinese."
-        h1 = "User manual"; pdf = "Download the PDF manuals"
-    else:
-        man = [("Başlarken", "<ol><li>Bilgisayarı konsolla aynı ağa bağlayın; kabloyla veya Wi-Fi erişim noktasıyla.</li><li>Rigo'yu açın ve <b>+</b>'ya basın. Konsolu bulmak için <b>Scan network</b>, IP adresini girmek için <b>Connect</b>, donanımsız denemek için <b>Demo consoles</b>.</li><li>Bağlanan her konsol üstte görünür. Etkinleştirmek için birine tıklayın.</li><li>Değişikliklerin konsola gitmesini istediğinizde <b>Write</b>'ı açın.</li></ol>"),
-               ("Konsol görünümü", "<ul><li>Soldan katman seçin: Input 1-16, Input 17-32, Aux In, Bus, Matrix, DCA veya FX Rack.</li><li>GT, CMP, EQ ve INS her kanalın işlemesini gösterir; SEL kanalı açar.</li><li>Undo / History, Rigo'nun yaptığı her değişikliği geri alır.</li></ul>"),
-               ("Uzaktan kontrol", "<ul><li><b>iPad · Android</b>'e basın. Aynı Wi-Fi'daki telefon veya tabletle QR kodu okutun.</li><li>Oturum PIN ile korunur. İkinci QR kod doğrudan kablosuz hizalamayı açar.</li><li>Android: Rigo uygulamasını kurun ve Rigo'nun gösterdiği adresi girin. iPad ve iPhone: bağlantıyı Safari'de açın, sonra Ana Ekrana Ekle; ya da onaylanınca App Store'daki Rigo uygulamasını kullanın.</li></ul>"),
-               ("Akıllı araçlar", "<ul><li><b>Monitor Delay</b>: her çıkışı elle, mesafeden veya pink noise ve otomatik ölçümle ayarlayın.</li><li><b>Stage Mix</b>: kanallar sahnede enstrüman olarak, grup fader'larıyla.</li><li><b>Automix</b>: konuşma mikrofonları için kazanç paylaşımı, öncelik ve bağlı çiftler.</li><li><b>Line Check</b>: tepe tutma, clip ve zayıf sinyal uyarısı, trim önerisi.</li><li><b>Ring-Out</b>: notch ve güvenlik payıyla otomatik monitör ring-out.</li><li><b>Measure</b>: ses cihazları, gecikme kalibrasyonu ve mesafe referansı.</li><li><b>DAW · Record</b> ve <b>Show · Rider · Patch</b>: çok kanallı kayıt ve şov dosyaları.</li></ul>"),
-               ("Diagnose, Align, Feedback", "<ul><li>Sağdaki Diagnose sekmesi sağlık puanını ve tüm uyarıları gösterir.</li><li>Align, mesafe ve sıcaklıktan kule gecikmesini hesaplar ve çıkış bazında uygular.</li><li>Feedback, bilgisayarın mikrofonuyla dinler ve notch'ları otomatik yazabilir.</li></ul>"),
-               ("Sorun giderme", "<ul><li>Konsol bulunamıyor: ağı kontrol edin, sonra IP adresiyle bağlanın.</li><li>Kontroller çalışmıyor: Write'ın açık olduğunu kontrol edin.</li><li>Telefon bağlanmıyor: telefon ve bilgisayar aynı Wi-Fi'da olmalı; Windows'ta Rigo'ya özel ağlarda izin verin.</li></ul>")]
-        intro = "Temel bilgiler tek sayfada. Tam PDF kılavuz İngilizce, Türkçe, İspanyolca ve Çince olarak mevcut."
-        h1 = "Kullanım kılavuzu"; pdf = "PDF kılavuzları indirin"
-    toc = "".join(f'<li><a href="#c{i + 1}">{h}</a></li>' for i, (h, _) in enumerate(man))
-    body = "".join(f'<div class="chap" id="c{i + 1}"><h2>{i + 1}. {h}</h2>{b}</div>' for i, (h, b) in enumerate(man))
-    P["manual"] = ("Manual · Rigo" if en else "Kılavuz · Rigo", f"""
-<section class="intro"><div class="wrap">
-  <p class="kicker">{'Manual' if en else 'Kılavuz'}</p>
-  <h1>{h1}</h1>
-  <p>{intro}</p>
-  <p class="cta"><a class="btn" href="{DL}{PDFS[0 if en else 1][1]}">{pdf}</a></p>
-  <p class="small">{'Other languages' if en else 'Diğer diller'}: {pdf_links()}</p>
-  <ol class="toc">{toc}</ol>
-</div></section>
-<section class="sec" style="padding-top:0"><div class="wrap narrow">{body}</div></section>""")
+    P["manual"] = ("Manual · Rigo" if en else "Kılavuz · Rigo", manual_page(L))
 
     faq = ([("Which consoles does Rigo work with?", 'More than 150 models from Behringer, Midas, Yamaha, Allen &amp; Heath, DiGiCo, Soundcraft Ui, PreSonus, Mackie, MOTU, RME, RCF and others. Some are not yet tried on the real device. See the <a href="consoles.html">console list</a>.'),
             ("Does Rigo replace the console?", "No. The console keeps running the audio; Rigo is a second, smarter control surface that sends changes over the network."),
@@ -960,7 +970,7 @@ def page(L, key, title, body):
 <title>{title}</title>
 {seo_head(L, key, title)}
 <link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
-<link rel="stylesheet" href="site.css?v=12">
+<link rel="stylesheet" href="site.css?v=13">
 <script src="site.js?v=11" defer></script>
 </head>
 <body>

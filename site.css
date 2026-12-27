@@ -371,3 +371,26 @@ details p{margin:12px 0 0}
 @media (max-width:640px){.strip{gap:10px}.mini-mac,.mini-win{width:64px}.mini-mac::after{left:-7px;right:-7px;height:5px;bottom:-5px}.mini-win{margin-bottom:9px}.mini-win::after{bottom:-9px;height:9px;width:24px;margin-left:-12px}.mini-ipad{width:52px;padding:3px}.mini-phone{width:24px;padding:2px;border-radius:5px}.mini-fold{width:30px;padding:2px;border-radius:5px}.dv-mac{margin:0 18px}}
 .dv-mac,.dv-win{width:510px}
 @media (max-width:640px){.dv-mac,.dv-win{width:calc(100% - 36px)}}
+/* web manual */
+.man .chap h2 span{color:var(--or);font:800 .8em var(--mono);margin-right:6px}
+.man .chap h3{font-size:20px;color:var(--txt);margin:28px 0 8px}
+.man .mintro{font-size:18px;color:var(--txt)}
+.man .msteps{padding-left:22px}
+.man .msteps li{margin:8px 0;padding-left:4px}
+.man .msteps li::marker{color:var(--or);font-weight:800}
+.mbox{border-left:3px solid var(--or);background:rgba(255,107,61,.07);border-radius:0 10px 10px 0;padding:12px 16px;margin:18px 0}
+.mbox.tip{border-color:#5b8fd1;background:rgba(91,143,209,.08)}
+.mbox.caution{border-color:#e0533d;background:rgba(224,83,61,.09)}
+.mbox>b{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--txt);margin-bottom:4px}
+.mbox p{margin:0}
+.mfig{margin:20px 0 26px}
+.mfig img{width:100%;height:auto;border-radius:12px;box-shadow:0 0 0 1px var(--line2)}
+.mfig figcaption,.mdevs figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.mdevs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:end;margin:18px 0}
+.mdevs figure{margin:0;text-align:center}
+.mdevs img{width:100%;height:auto;max-height:420px;object-fit:contain;border-radius:10px}
+.mtable{overflow-x:auto;margin:18px 0}
+.mtable table{width:100%;border-collapse:collapse;font-size:15px}
+.mtable th{text-align:left;color:var(--txt);background:var(--bg3);padding:10px 12px}
+.mtable td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+@media(max-width:640px){.mdevs{gap:8px}.mdevs figcaption{font-size:12px}}
