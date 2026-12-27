@@ -10,7 +10,8 @@ MAIL = {"support": "support@rigosmart.com", "info": "info@rigosmart.com", "busin
         "marketing": "marketing@rigosmart.com"}
 ml = lambda k: f'<a href="mailto:{MAIL[k]}">{MAIL[k]}</a>'
 YEAR = "2026"
-VERSION = "0.9.8"
+VERSION = "0.9.9"
+SHOTS = "0.9.8"   # version the 8K pictures were taken with
 REPO = "https://github.com/rigosmart/www.rigosmart.com"
 REL = REPO + "/releases/latest"
 DL = REL + "/download/"
@@ -700,7 +701,7 @@ def home(L):
 <section class="sec"><div class="wrap">
   <div class="center"><p class="kicker rv">{'Gallery' if en else 'Galeri'}</p>
   <h2 class="big rv d1">{'Every panel in 8K' if en else 'Her panel 8K'}</h2>
-  <p class="lead rv d2">{'Rendered by Rigo itself at 7680 × 4800 pixels, the real interface of version' if en else 'Rigo’nun kendisi tarafından 7680 × 4800 piksel çizildi; sürüm'} {VERSION}{' with demo consoles. Click any picture, then click again to see every pixel.' if en else ' arayüzü, demo konsollarla. Bir resme tıklayın, her pikseli görmek için bir kez daha tıklayın.'}</p></div>
+  <p class="lead rv d2">{'Rendered by Rigo itself at 7680 × 4800 pixels, the real interface of version' if en else 'Rigo’nun kendisi tarafından 7680 × 4800 piksel çizildi; sürüm'} {SHOTS}{' with demo consoles. Click any picture, then click again to see every pixel.' if en else ' arayüzü, demo konsollarla. Bir resme tıklayın, her pikseli görmek için bir kez daha tıklayın.'}</p></div>
   {gallery(L)}
 </div></section>
 
