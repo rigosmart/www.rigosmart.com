@@ -78,7 +78,7 @@
     });
   });
 
-  /* lightbox: every screenshot opens large; one more click shows the 8K original at 100 % */
+  /* lightbox: every screenshot opens large; one more click shows the original at 100 % */
   var items = [].slice.call(d.querySelectorAll('[data-full]'));
   if (!items.length) return;
   var en = d.documentElement.lang !== 'tr';

@@ -164,16 +164,14 @@ def pic(name, alt, title, sizes="(max-width:1020px) 100vw, 62vw", lazy=True):
     srcset = ", ".join(f"ui-{name}-{x}.webp {x}w" for x in ws)
     ld = ' loading="lazy" decoding="async"' if lazy else ' fetchpriority="high"'
     t = html.escape(title)
-    res = f"{w} × {h} px"
-    return (f'<a class="shotbox" href="{o}" data-full="{o}" data-mid="{mid}" data-title="{t}" data-res="{res}">'
+    return (f'<a class="shotbox" href="{o}" data-full="{o}" data-mid="{mid}" data-title="{t}">'
             f'<img src="{small}" srcset="{srcset}" sizes="{sizes}" alt="{html.escape(alt)}" width="{w}" height="{h}"{ld}></a>')
 
 def shot(name, alt, title, lazy=True, sizes="(max-width:1020px) 100vw, 62vw"):
     """A desktop screenshot inside an app window frame."""
     w, h = png_size(os.path.join(ROOT, original(name)))
-    tag = "8K" if w >= 7680 else f"{w}px"
     return (f'<figure class="win"><div class="wbar"><i></i><i></i><i></i><span>Rigo Smart Console</span></div>'
-            f'<div style="position:relative">{pic(name, alt, title, sizes, lazy)}<span class="k8">{tag} · {w} × {h}</span></div></figure>')
+            f'<div style="position:relative">{pic(name, alt, title, sizes, lazy)}</div></figure>')
 
 def phone(name, alt, cap):
     return (f'<figure class="phone rv"><div class="pframe">{pic(name, alt, cap, "(max-width:640px) 44vw, 230px")}</div>'
@@ -490,6 +488,27 @@ FAMILIES = [  # (name, support key, free in every edition)
     ("Allen & Heath Qu-3 · Qu-5 · Qu-6 · Qu-7", "quv", False), ("Allen & Heath GLD", "gld", False),
     ("Roland M · A&H CQ, iLive · DiGiCo S", "doc", False), ("Waves SuperRack", "sprk", False)]
 
+# Order on the page: Rigo's strongest features first, the simplest last.
+_ITEMS = {it[0]: it for ch in CHAPTERS for it in ch[4]}
+_HEAD = {ch[0]: ch[1:4] for ch in CHAPTERS}
+CHAPTERS = [
+ ("smart", {"en": "Only in Rigo", "tr": "Sadece Rigo'da"},
+  {"en": "Several consoles. One mix.", "tr": "Birden çok konsol. Tek miks."},
+  {"en": "Put channels of different consoles, even of different makers, on one fader, copy a channel from one desk to another, and see the whole stage as a picture.",
+   "tr": "Farklı konsolların, hatta farklı markaların kanallarını tek fader'a koyun, bir kanalı bir masadan diğerine kopyalayın ve tüm sahneyi resim olarak görün."},
+  [_ITEMS[k] for k in ("console-groups", "stage-mix")]),
+ ("tune",) + _HEAD["tune"] + ([_ITEMS[k] for k in ("measure", "delay", "diagnose")],),
+ ("check",) + _HEAD["check"] + ([_ITEMS[k] for k in ("ring-out", "line-check")],),
+ ("anywhere",) + _HEAD["anywhere"] + ([_ITEMS[k] for k in ("monitor-mix", "devices")],),
+ ("mix", {"en": "During the show", "tr": "Şov sırasında"},
+  {"en": "Mix faster than on the desk itself", "tr": "Masanın kendisinden hızlı miksleyin"},
+  {"en": "Channel processing with a smart starting point, automix for speech, recording in your DAW, the effects as hardware and sends for many channels at once.",
+   "tr": "Akıllı başlangıç noktasıyla kanal işleme, konuşma için automix, DAW'da kayıt, donanım görünümünde efektler ve birçok kanala aynı anda send."},
+  [_ITEMS[k] for k in ("channel-x32", "automix", "record-daw", "fx-rack", "group-send", "x32-pro")]),
+ ("prep",) + _HEAD["prep"] + ([_ITEMS[k] for k in ("presets", "show-rider", "io-patch")],),
+]
+assert sorted(_ITEMS) == sorted(it[0] for ch in CHAPTERS for it in ch[4])
+
 def pct(key):
     return round(sum(SUPPORT[key]) / len(SUPPORT[key]) * 100)
 
@@ -542,7 +561,7 @@ def gallery(L):
         t = te if en else tt
         o = original(img)
         ws = webps(img)
-        cells.append(f'<a class="rv" href="{o}" data-full="{o}" data-mid="ui-{img}-{ws[-1]}.webp" data-title="{html.escape(t)}" data-res="7680 × 4800 px">'
+        cells.append(f'<a class="rv" href="{o}" data-full="{o}" data-mid="ui-{img}-{ws[-1]}.webp" data-title="{html.escape(t)}">'
                      f'<img src="ui-{img}-960.webp" alt="{html.escape(t)}" width="960" height="600" loading="lazy" decoding="async"><span>{html.escape(t)}</span></a>')
     return '<div class="gal">' + "".join(cells) + "</div>"
 
@@ -553,11 +572,17 @@ def feat(n, img, alt, title, text, points, flip):
   <div class="rv d1">{shot(img, alt, title)}</div>
 </div></section>"""
 
+def up(t, L):
+    """Upper case; Turkish keeps its dotted İ, the name Rigo stays RIGO."""
+    if L != "tr":
+        return t.upper()
+    return " ".join(w.upper() if w.lower().startswith("rigo") or w.lower() in ("line", "check") else w.replace("i", "İ").replace("ı", "I").upper() for w in t.split(" "))
+
 def chapters(L):
     en = L == "en"
     out, n, flip = [], 0, False
     for ci, (cid, kick, title, intro, items) in enumerate(CHAPTERS):
-        out.append(f'<section class="chapter" id="{cid}"><div class="wrap rv"><p class="num">{ci + 1:02d} · {kick[L].upper()}</p>'
+        out.append(f'<section class="chapter" id="{cid}"><div class="wrap rv"><p class="num">{ci + 1:02d} · {up(kick[L], L)}</p>'
                    f'<h2 class="big">{title[L]}</h2><p class="lead">{intro[L]}</p></div></section>')
         for img, alt, te, xe, pe, tt, xt, pt in items:
             if not avail(img):
@@ -597,7 +622,7 @@ DSIZES = {"mac": "(max-width:900px) 92vw, 510px", "win": "(max-width:900px) 92vw
 def dev_fig(name, kind, cap):
     w, h = png_size(os.path.join(ROOT, original(name)))
     return (f'<figure class="dv dv-{kind}"><div class="dframe">{pic(name, cap, cap, DSIZES[kind])}</div>'
-            f'<figcaption>{cap}<small>{w} × {h}</small></figcaption></figure>')
+            f'<figcaption>{cap}</figcaption></figure>')
 
 def devices(L):
     en = L == "en"
@@ -613,7 +638,7 @@ def devices(L):
     return f"""<section class="sec band center" id="devices"><div class="wrap">
   <p class="kicker rv">{'Every screen' if en else 'Her ekran'}</p>
   <h2 class="big rv d1">{'One Rigo, every screen' if en else 'Tek Rigo, her ekran'}</h2>
-  <p class="lead rv d2">{'The same Rigo on the computer at front of house and on the phone or tablet in your hand. Every picture below was drawn by Rigo itself with demo consoles, at the device’s own pixel size; nothing is enlarged.' if en else 'FOH’taki bilgisayarda ve elinizdeki telefon ya da tablette aynı Rigo. Aşağıdaki her resmi Rigo kendisi demo konsollarla, cihazın kendi piksel boyutunda çizdi; hiçbiri büyütülmedi.'}</p>
+  <p class="lead rv d2">{'The same Rigo on the computer at front of house and on the phone or tablet in your hand.' if en else 'FOH’taki bilgisayarda ve elinizdeki telefon ya da tablette aynı Rigo.'}</p>
   <div class="switch dswitch rv d2"><div class="tabs" role="tablist">{bt}</div><div class="panes">{ps}</div></div>
 </div></section>"""
 
@@ -667,6 +692,8 @@ def home(L):
   <div class="wrap"><div class="stats">{stats}</div></div>
 </section>
 
+{chapters(L)}
+
 <section class="sec center"><div class="wrap">
   <p class="kicker rv">{'One app, every desk' if en else 'Tek uygulama, her masa'}</p>
   <h2 class="big rv d1">{'It looks like the console you are on' if en else 'Bağlı olduğunuz konsola benzer'}</h2>
@@ -675,8 +702,6 @@ def home(L):
 </div></section>
 
 {devices(L)}
-
-{chapters(L)}
 
 <section class="sec band"><div class="wrap">
   <div class="center"><p class="kicker rv">{'Safe at a live show' if en else 'Canlı şovda güvenli'}</p>
@@ -700,8 +725,8 @@ def home(L):
 
 <section class="sec"><div class="wrap">
   <div class="center"><p class="kicker rv">{'Gallery' if en else 'Galeri'}</p>
-  <h2 class="big rv d1">{'Every panel in 8K' if en else 'Her panel 8K'}</h2>
-  <p class="lead rv d2">{'Rendered by Rigo itself at 7680 × 4800 pixels, the real interface of version' if en else 'Rigo’nun kendisi tarafından 7680 × 4800 piksel çizildi; sürüm'} {SHOTS}{' with demo consoles. Click any picture, then click again to see every pixel.' if en else ' arayüzü, demo konsollarla. Bir resme tıklayın, her pikseli görmek için bir kez daha tıklayın.'}</p></div>
+  <h2 class="big rv d1">{'Every panel of Rigo' if en else "Rigo'nun tüm panelleri"}</h2>
+  <p class="lead rv d2">{'Click any picture to see it large.' if en else 'Büyük görmek için bir resme tıklayın.'}</p></div>
   {gallery(L)}
 </div></section>
 
@@ -843,7 +868,7 @@ def pages(L):
   <div class="grid4" style="margin-top:44px">{more}</div>
 </div></section>
 <section class="sec"><div class="wrap">
-  <div class="center"><p class="kicker rv">{'Gallery' if en else 'Galeri'}</p><h2 class="big rv d1">{'Every panel in 8K' if en else 'Her panel 8K'}</h2></div>
+  <div class="center"><p class="kicker rv">{'Gallery' if en else 'Galeri'}</p><h2 class="big rv d1">{'Every panel of Rigo' if en else "Rigo'nun tüm panelleri"}</h2></div>
   {gallery(L)}
 </div></section>""")
 
@@ -971,7 +996,7 @@ def page(L, key, title, body):
 {seo_head(L, key, title)}
 <link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
 <link rel="stylesheet" href="site.css?v=13">
-<script src="site.js?v=11" defer></script>
+<script src="site.js?v=12" defer></script>
 </head>
 <body>
 <header class="top"><div class="wrap">
